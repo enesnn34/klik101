@@ -5,6 +5,7 @@ const page=fs.readFileSync(__dirname+'/index.html');
 const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(page)});
 const wss=new WebSocketServer({server:srv});
 const P=new Map(), seats=[null,null,null,null];
+const TURN=60000;let assist=false;
 let G=null,total=[0,0],round=0,log=[],host=null,maxRounds=3,done=false;
 const send=(p,m)=>p.ws&&p.ws.readyState===1&&p.ws.send(JSON.stringify(m));
 const say=s=>{log.push(s);log=log.slice(-5)};
@@ -41,7 +42,7 @@ function start(){
   d.push({id:id++,c:ok.c,n:ok.n,f:1},{id:id++,c:ok.c,n:ok.n,f:1});shuffle(d);
   const first=round++%4;
   const hands=[0,1,2,3].map(i=>d.splice(0,i===first?22:21));
-  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1};
+  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+TURN,lastDraw:-1};
   say(`El ${round} başladı. İlk oyuncu: ${name(first)}`);
 }
 function endRound(w,okeyFin){
@@ -56,6 +57,21 @@ function endRound(w,okeyFin){
   }
   if(round>=maxRounds){done=true;say('Oyun bitti.')}
 }
+function discard(me,id){
+  const h=G.hands[me],i=h.findIndex(t=>t.id===id);if(i<0)return;
+  const t=h.splice(i,1)[0];
+  if(!h.length)return endRound(me,isW(t));
+  if(!isW(t)&&allMelds().some(([a,b])=>fits(t,G.melds[a][b])))pen(me,'işlek taş attı');
+  G.piles[me].push(t);G.turn=(me+1)%4;G.phase='draw';G.deadline=Date.now()+TURN;
+}
+function autoPlay(){
+  const me=G.turn,h=G.hands[me];
+  say(`${name(me)} süresinde taş atmadı, otomatik taş atıldı`);
+  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';if(!G.deck.length)return endRound(-1)}
+  const t=h.find(x=>x.id===G.lastDraw)||h.filter(x=>!isW(x)).sort((a,b)=>b.n-a.n)[0]||h[0];
+  discard(me,t.id);
+}
+setInterval(()=>{if(G&&!G.over&&Date.now()>=G.deadline){autoPlay();push()}},1000);
 function act(p,m){
   const me=p.seat;
   if(m.t==='sit'){
@@ -65,14 +81,15 @@ function act(p,m){
   }
   if(m.t==='stand'){if(G&&!G.over)return;if(me>=0)seats[me]=null;p.seat=-1;fixHost();return}
   if(m.t==='start'){if(me>=0&&(!G||G.over)&&seats.every(Boolean))start();return}
+  if(m.t==='assist'){if(p.id===host)assist=!!m.on;return}
   if(m.t==='rounds'){if(p.id===host&&(!G||G.over)&&m.n>=1&&m.n<=7)maxRounds=m.n|0;return}
   if(!G||G.over||me<0||G.turn!==me)return;
   const h=G.hands[me];
   if(m.t==='draw'&&G.phase==='draw'){
-    h.push(G.deck.pop());G.phase='discard';if(!G.deck.length)endRound(-1);
+    {const t0=G.deck.pop();h.push(t0);G.lastDraw=t0.id}G.phase='discard';if(!G.deck.length)endRound(-1);
   }else if(m.t==='take'&&G.phase==='draw'){
     const prev=(me+3)%4,pile=G.piles[prev];if(!pile.length)return;
-    const t=pile.pop();h.push(t);G.phase='discard';
+    const t=pile.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';
     if(t.n>5&&!isW(t))pen(prev,'5 ten büyük taş alındı');
   }else if(m.t==='open'&&G.phase==='discard'){
     if(!Array.isArray(m.groups)||!m.groups.length)return;
@@ -96,7 +113,7 @@ function act(p,m){
     G.hands[me]=h.filter(t=>!ids.includes(t.id));
     const first=!G.opened[me];
     if(m.pairs){G.pairs[me].push(...gs);G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else G.melds[me].push(...gs);
-    G.opened[me]=1;say(`${name(me)} ${m.pairs?'çiftten ':''}elini açtı`);
+    G.opened[me]=1;G.deadline=Date.now()+TURN;say(`${name(me)} ${m.pairs?'çiftten ':''}elini açtı`);
     if(first&&bonus){total[me%2]-=101*bonus;say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
   }else if(m.t==='add'&&G.phase==='discard'){
     if(!G.opened[me])return err(p,'Önce açmalısın');
@@ -111,18 +128,14 @@ function act(p,m){
     }
     if(!ok)return err(p,'Bu taş işlemiyor');
   }else if(m.t==='discard'&&G.phase==='discard'){
-    const i=h.findIndex(t=>t.id===m.id);if(i<0)return;
-    const t=h.splice(i,1)[0];
-    if(!h.length)return endRound(me,isW(t));
-    if(!isW(t)&&allMelds().some(([a,b])=>fits(t,G.melds[a][b])))pen(me,'işlek taş attı');
-    G.piles[me].push(t);G.turn=(me+1)%4;G.phase='draw';
+    discard(me,m.id);
   }
 }
 const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
-  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,pen:PENALTY,
+  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
-      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),melds:G.melds,pairs:G.pairs,opened:G.opened,over:G.over,winner:G.winner}};
+      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds,pairs:G.pairs,opened:G.opened,over:G.over,winner:G.winner}};
 }
 const push=()=>P.forEach(p=>send(p,view(p)));
 wss.on('connection',ws=>{
