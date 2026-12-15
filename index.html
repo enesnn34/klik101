@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12403a"><title>101 Masası</title>
+<style>
+:root{--felt:#12403a;--wood:#2b1d14;--ivory:#f3ead7;--r:#c8372d;--b:#2457a6;--k:#1c1c1c;--y:#c98a0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--wood);color:var(--ivory);font:15px/1.3 "Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;border:0;border-radius:8px;padding:9px 12px;background:var(--ivory);color:var(--wood);font-weight:700}
+button.alt{background:#4a3626;color:var(--ivory)}button:disabled{opacity:.4}
+input{font:inherit;padding:9px;border-radius:8px;border:0;min-width:0}
+#join{margin:auto;display:flex;flex-direction:column;gap:10px;width:min(300px,86vw)}
+#join h1{font:700 30px Georgia,serif;margin:0}
+#top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;gap:8px;font-size:13px}
+#felt{flex:1;background:var(--felt);margin:0 6px;border-radius:14px;display:grid;grid-template:auto 1fr auto/1fr 2fr 1fr;gap:6px;padding:8px;min-height:0;overflow:auto}
+.seat{text-align:center;padding:6px;border-radius:10px;font-size:13px}
+.seat.turn{outline:2px solid var(--y)}.seat b{display:block}
+#s2{grid-area:1/2}#s3{grid-area:2/1;align-self:center}#s1{grid-area:2/3;align-self:center}
+#mid{grid-area:2/2;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
+.t{display:inline-flex;align-items:center;justify-content:center;width:32px;height:44px;margin:2px;border-radius:6px;background:var(--ivory);font:700 19px Georgia,serif;box-shadow:0 2px 0 #b9ab8c}
+.t.w{outline:3px solid var(--y)}.t.sel{transform:translateY(-8px);background:#fff}.t.sm{width:22px;height:30px;font-size:13px;margin:1px}
+.c0{color:var(--r)}.c1{color:var(--b)}.c2{color:var(--k)}.c3{color:var(--y)}
+#melds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px}
+.mg{background:#0b2d29;border-radius:6px;padding:1px}
+#bar{padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#hand{padding:4px 6px 8px;text-align:center;min-height:100px}
+#draft{font-size:12px;text-align:center}
+#chat{position:fixed;inset:auto 0 0 0;max-height:55vh;background:#1c130d;display:none;flex-direction:column;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+#chat.on{display:flex}#msgs{overflow:auto;flex:1;min-height:90px}#msgs p{margin:3px 0}#msgs i{opacity:.6}
+#cin{display:flex;gap:6px;margin-top:6px}#cin input{flex:1}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--r);color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:9}
+#log{font-size:12px;opacity:.8;text-align:center}
+#hand .t{touch-action:none}#hand{min-height:110px}.ghost{position:fixed;pointer-events:none;z-index:20;opacity:.9;margin:0}
+#s0{grid-area:3/2}#drop{border:2px dashed var(--y);border-radius:10px;padding:12px 14px;font-size:13px}
+#mid>div{text-align:center}select{font:inherit;padding:3px;border-radius:6px}
+</style></head><body>
+<div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
+<div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
+<div id="top"><span id="info"></span><span><button class="alt" id="mic">🎤 Ses: kapalı</button> <button class="alt" id="cb">💬</button></span></div>
+<div id="felt"><div class="seat" id="s2"></div><div class="seat" id="s0"></div><div class="seat" id="s3"></div><div id="mid"></div><div class="seat" id="s1"></div></div>
+<div id="log"></div><div id="draft"></div><div id="bar"></div><div id="hand"></div></div>
+<div id="chat"><div id="msgs"></div><div id="cin"><input id="ct" maxlength="200" placeholder="Mesaj yaz"><button id="cs">Gönder</button></div></div>
+<div id="toast"></div><div id="audio"></div>
+<script>
+const $=id=>document.getElementById(id);
+let ws,S=null,sel=new Set(),draft=[],order=[],drag=null,jd=false,id=localStorage.oid||'',nm=localStorage.onm||'',mode=localStorage.omode||'';
+$('nm').value=nm;
+$('go').onclick=()=>{nm=$('nm').value.trim()||'Misafir';localStorage.onm=nm;$('join').style.display='none';$('app').style.display='flex';connect()};
+const tx=m=>ws&&ws.readyState===1&&ws.send(JSON.stringify(m));
+function toast(s){const e=$('toast');e.textContent=s;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2500)}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>tx({t:'join',name:nm,id});
+  ws.onclose=()=>setTimeout(connect,1500);
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='hello'){id=m.id;localStorage.oid=id}
+    else if(m.t==='state'){S=m;render()}
+    else if(m.t==='err')toast(m.msg)
+    else if(m.t==='chat'){const p=document.createElement('p');p.innerHTML=`<b></b>${m.sp?' <i>(seyirci)</i>':''}: <span></span>`;p.firstChild.textContent=m.from;p.lastChild.textContent=m.text;$('msgs').append(p);$('msgs').scrollTop=1e9}
+    else if(m.t==='vp')m.peers.forEach(callPeer)
+    else if(m.t==='vl')closePeer(m.id)
+    else if(m.t==='sig')onSig(m.from,m.data)}
+}
+const isWc=t=>S.G&&!t.f&&t.c===S.G.ok.c&&t.n===S.G.ok.n;
+const tile=(t,cls='')=>`<span class="t c${t.c} ${isWc(t)?'w':''} ${cls}" data-id="${t.id}">${t.f?'★':t.n}</span>`;
+/* Otomatik toplama: per değeri hesabı ve en iyi dizilim */
+function gv(ts){const nw=ts.filter(t=>!isWc(t)),L=ts.length;if(L<3||!nw.length)return 0;
+  const ns=nw.map(t=>t.n),cs=new Set(nw.map(t=>t.c));
+  if(ns.every(n=>n===ns[0])&&cs.size===nw.length&&L<=4)return ns[0]*L;
+  if(cs.size===1&&new Set(ns).size===ns.length&&L<=13){const mn=Math.min(...ns),mx=Math.max(...ns);let b=0;
+    for(let s=Math.max(1,mx-L+1);s<=Math.min(mn,14-L);s++)b=Math.max(b,(2*s+L-1)*L/2);return b}
+  return 0}
+function runs(pool){const g=[],left=[];
+  for(let c=0;c<4;c++){const seen=new Set(),u=[];
+    pool.filter(t=>t.c===c).sort((a,b)=>a.n-b.n).forEach(t=>seen.has(t.n)?left.push(t):(seen.add(t.n),u.push(t)));
+    let cur=[];const fl=()=>{cur.length>=3?g.push(cur):left.push(...cur);cur=[]};
+    u.forEach(t=>{if(cur.length&&t.n!==cur[cur.length-1].n+1)fl();cur.push(t)});fl()}
+  return[g,left]}
+function sets(pool){const g=[],left=[];
+  for(let v=1;v<=13;v++){const bc=[];pool.filter(t=>t.n===v).forEach(t=>bc.find(x=>x.c===t.c)?left.push(t):bc.push(t));
+    bc.length>=3?g.push(bc):left.push(...bc)}
+  return[g,left]}
+function autoGroups(h){
+  const w=h.filter(isWc),n=h.filter(t=>!isWc(t));
+  const A=(f1,f2)=>{const[g1,l1]=f1(n),[g2]=f2(l1);return[...g1,...g2]};
+  const fin=gs=>{gs=gs.map(g=>[...g]);w.forEach(x=>{let b=-1,bg=0;gs.forEach((g,i)=>{const d=gv([...g,x])-gv(g);if(d>bg){bg=d;b=i}});if(b>=0)gs[b].push(x)});return gs};
+  return[fin(A(runs,sets)),fin(A(sets,runs))].map(gs=>[gs,gs.reduce((s,g)=>s+gv(g),0)]).sort((a,b)=>b[1]-a[1])[0]}
+function autoPairs(h){const m={};h.filter(t=>!isWc(t)).forEach(t=>(m[t.c+'-'+t.n]=m[t.c+'-'+t.n]||[]).push(t));
+  return Object.values(m).filter(a=>a.length>1).map(a=>a.slice(0,2))}
+function rack(){const h=S.G&&S.G.hand;if(!h)return[];
+  const ids=h.map(t=>t.id),by=Object.fromEntries(h.map(t=>[t.id,t]));
+  order=order.filter(i=>ids.includes(i));ids.forEach(i=>order.includes(i)||order.push(i));
+  if(mode==='auto')order.sort((a,b)=>by[a].c-by[b].c||by[a].n-by[b].n);
+  return order.map(i=>by[i])}
+function render(){
+  const G=S.G,me=S.seat<0?0:S.seat,at=r=>(r+me)%4,mine=G&&S.seat>=0&&G.turn===S.seat&&!G.over,lobby=!G||G.over;
+  const hand=rack();sel=new Set([...sel].filter(i=>hand.some(t=>t.id===i)));
+  $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · A ${S.total[0]} – B ${S.total[1]}`;
+  for(const r of [0,1,2,3]){const i=at(r),e=$('s'+r);
+    e.className='seat'+(G&&!G.over&&G.turn===i?' turn':'');
+    e.innerHTML=`<b>${S.seats[i]||'boş'}${i===S.seat?' (sen)':''}</b>${r===2?'eşin':r===0?'':'rakip'} ${'AB'[i%2]}${G?` · ${G.n[i]} taş${G.opened[i]?' · açtı':''}`:''}`;
+    if(lobby&&!S.seats[i])e.innerHTML+=`<br><button data-sit="${i}">Otur</button>`}
+  let mid='';
+  if(G){
+    mid+=`<div>Gösterge ${tile(G.ind,'sm')} Okey ${tile(G.ok,'sm')}</div><div id="melds">`+
+      G.melds.map((ms,s)=>ms.length||G.pairs[s].length?`<div>${'AB'[s%2]}: ${ms.map((g,i)=>`<span class="mg" data-meld="${s},${i}">${g.map(t=>tile(t,'sm')).join('')}</span>`).join('')}${G.pairs[s].map(g=>`<span class="mg">${g.map(t=>tile(t,'sm')).join('')}</span>`).join('')}</div>`:'').join('')+`</div>`;
+    const lp=G.top[(me+3)%4];
+    mid+=`<div>Deste ${G.deck} · Soldaki: ${lp?tile(lp,'sm'):'yok'}</div>`;
+    if(mine&&G.phase==='discard')mid+=`<div id="drop">Atmak için taşı buraya sürükle</div>`;
+  }
+  if(lobby){
+    if(S.done&&G)mid+=`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b>`;
+    mid+=`<div>${S.host?`Kurucu: ${S.host}<br>`:''}Oyun ${S.isHost?`<select id="rn">${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select>`:S.max} el sürer</div>
+    <div>${mode?'':'<b>Önce seç:</b> '}Taşlar ve perler nasıl toplansın?<br><button class="${mode==='auto'?'':'alt'}" data-mode="auto">Otomatik</button> <button class="${mode==='manual'?'':'alt'}" data-mode="manual">Manuel</button></div>`;
+  }
+  $('mid').innerHTML=mid;
+  $('log').textContent=S.log[S.log.length-1]||'';
+  let bar='';
+  if(lobby)bar=`<button data-start="1" ${S.seat>=0&&S.seats.every(Boolean)&&mode?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>${S.seat>=0?'<button class="alt" data-stand="1">Kalk</button>':''}`;
+  else if(mine&&G.phase==='draw')bar=`<button data-a="draw">Desteden çek</button><button data-a="take" ${G.top[(me+3)%4]?'':'disabled'}>Soldakini al</button>`;
+  else if(mine)bar=`<button data-a="discard" ${sel.size===1?'':'disabled'}>At</button>`+(mode==='auto'
+    ?`<button class="alt" data-a="aopen">Otomatik aç</button><button class="alt" data-a="apair">Çiftten aç</button><button class="alt" data-a="aadd" ${sel.size===1?'':'disabled'}>İşle</button>`
+    :`<button class="alt" data-a="group" ${sel.size>=2?'':'disabled'}>Grup ekle</button><button class="alt" data-a="open" ${draft.length?'':'disabled'}>Aç</button><button class="alt" data-a="pair" ${draft.length?'':'disabled'}>Çiftten aç</button><button class="alt" data-a="clear" ${draft.length?'':'disabled'}>Temizle</button>`);
+  else bar=S.seat<0?'Seyirci modundasın':`Sıra: ${S.seats[G.turn]}`;
+  $('bar').innerHTML=bar;
+  const used=new Set(draft.flat());
+  $('draft').innerHTML=draft.map(g=>`<span class="mg">${g.map(i=>tile(hand.find(t=>t.id===i)||{id:i,c:2,n:'?'},'sm')).join('')}</span>`).join(' ');
+  $('hand').innerHTML=hand.filter(t=>!used.has(t.id)).map(t=>tile(t,sel.has(t.id)?'sel':'')).join('');
+}
+const openMsg=(groups,pairs)=>{tx({t:'open',groups,pairs});draft=[];sel.clear()};
+document.addEventListener('click',e=>{
+  if(jd)return;
+  const mt=e.target.closest('[data-meld]');
+  if(mt&&sel.size===1){tx({t:'add',id:[...sel][0],to:mt.dataset.meld.split(',').map(Number)});sel.clear();return}
+  const t=e.target.closest('#hand .t');
+  if(t){const i=+t.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);return render()}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sit)tx({t:'sit',seat:+d.sit});if(d.stand)tx({t:'stand'});if(d.start)tx({t:'start'});
+  if(d.mode){mode=d.mode;localStorage.omode=mode;render()}
+  const a=d.a,one=[...sel][0];
+  if(a==='draw'||a==='take')tx({t:a});
+  if(a==='discard'){tx({t:'discard',id:one});sel.clear()}
+  if(a==='group'){draft.push([...sel]);sel.clear();render()}
+  if(a==='clear'){draft=[];render()}
+  if(a==='open')openMsg(draft,false);
+  if(a==='pair')openMsg(draft,true);
+  if(a==='aadd'){tx({t:'add',id:one});sel.clear()}
+  if(a==='aopen'){const[gs,sum]=autoGroups(S.G.hand);
+    if(!gs.length||sum<(S.G.opened[S.seat]?1:101))toast('Elindeki taşlarla otomatik açılamıyor');else openMsg(gs.map(g=>g.map(t=>t.id)),false)}
+  if(a==='apair'){const ps=autoPairs(S.G.hand);ps.length<(S.G.opened[S.seat]?1:5)?toast('En az 5 çift gerekir'):openMsg(ps.map(g=>g.map(t=>t.id)),true)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='rn')tx({t:'rounds',n:+e.target.value})});
+/* Sürükle-bırak: dokunmatik uyumlu pointer olayları */
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('#hand .t');if(t)drag={id:+t.dataset.id,x:e.clientX,y:e.clientY,on:false,el:t,g:null}});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.on=true;drag.g=drag.el.cloneNode(true);drag.g.className+=' ghost';document.body.append(drag.g);drag.el.style.opacity=.3}
+  if(drag.on){drag.g.style.left=e.clientX-16+'px';drag.g.style.top=e.clientY-22+'px'}});
+const endDrag=(e,ok)=>{
+  if(!drag)return;const d=drag;drag=null;if(!d.on)return;
+  d.g.remove();jd=true;setTimeout(()=>jd=false,60);
+  if(!ok)return render();
+  const el=document.elementFromPoint(e.clientX,e.clientY)||document.body,mt=el.closest('[data-meld]');
+  if(el.closest('#drop'))tx({t:'discard',id:d.id});
+  else if(mt)tx({t:'add',id:d.id,to:mt.dataset.meld.split(',').map(Number)});
+  else if(el.closest('#hand')&&mode!=='auto'){const tt=el.closest('#hand .t');order=order.filter(i=>i!==d.id);
+    const k=tt?order.indexOf(+tt.dataset.id):-1;order.splice(k<0?order.length:k,0,d.id)}
+  render()};
+document.addEventListener('pointerup',e=>endDrag(e,true));
+document.addEventListener('pointercancel',e=>endDrag(e,false));
+$('cb').onclick=()=>$('chat').classList.toggle('on');
+const sendChat=()=>{const v=$('ct').value.trim();if(v){tx({t:'chat',text:v});$('ct').value=''}};
+$('cs').onclick=sendChat;$('ct').onkeydown=e=>e.key==='Enter'&&sendChat();
+/* Sesli sohbet: WebRTC, sinyalleşme sunucu üzerinden */
+let stream=null,pcs={};
+$('mic').onclick=async()=>{
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;Object.keys(pcs).forEach(closePeer);tx({t:'voice',on:false});$('mic').textContent='🎤 Ses: kapalı';return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch{return toast('Mikrofon izni verilmedi')}
+  $('mic').textContent='🎤 Ses: açık';tx({t:'voice',on:true});
+};
+function peer(pid){
+  if(pcs[pid])return pcs[pid];
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcs[pid]=pc;
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  pc.onicecandidate=e=>e.candidate&&tx({t:'sig',to:pid,data:{ice:e.candidate}});
+  pc.ontrack=e=>{let a=document.getElementById('a'+pid);if(!a){a=document.createElement('audio');a.id='a'+pid;a.autoplay=true;a.playsInline=true;$('audio').append(a)}a.srcObject=e.streams[0]};
+  return pc;
+}
+async function callPeer(pid){if(!stream)return;const pc=peer(pid);await pc.setLocalDescription(await pc.createOffer());tx({t:'sig',to:pid,data:{sdp:pc.localDescription}})}
+async function onSig(from,d){
+  if(!stream)return;const pc=peer(from);
+  if(d.sdp){await pc.setRemoteDescription(d.sdp);if(d.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());tx({t:'sig',to:from,data:{sdp:pc.localDescription}})}}
+  else if(d.ice)try{await pc.addIceCandidate(d.ice)}catch{}
+}
+function closePeer(pid){if(pcs[pid]){pcs[pid].close();delete pcs[pid]}const a=document.getElementById('a'+pid);if(a)a.remove()}
+</script></body></html>
