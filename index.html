@@ -38,6 +38,8 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .cc0.em{border-color:rgba(255,110,100,.9)}.cc1.em{border-color:rgba(110,165,255,.9)}.cc2.em{border-color:rgba(255,255,255,.8)}.cc3.em{border-color:rgba(255,190,60,.9)}
 .t.tk{box-shadow:0 0 0 3px #2fbf71,0 3px 4px rgba(0,0,0,.5)}
 #info{cursor:pointer;text-decoration:underline dotted}
+#sc .scw{overflow:auto}#sc td.nm{text-align:left;white-space:nowrap}#sc tr.tm0 td{background:rgba(255,255,255,.05)}#sc tr.tm1 td{background:rgba(242,183,5,.08)}
+#sc .tts{display:flex;gap:8px}#sc .tt{flex:1;background:#0b1d3a;border:2px solid var(--gold);border-radius:10px;padding:6px;text-align:center}#sc .tt span{display:block;font-size:12px}#sc .tt b{font-size:22px;color:var(--gold)}#sc .win{text-align:center;color:var(--gold);font-weight:800}
 #sc table{width:100%;border-collapse:collapse;text-align:center}#sc td,#sc th{padding:4px;border-bottom:1px solid rgba(255,255,255,.2)}#sc .small{font-size:12px;opacity:.85}
 .pr{display:flex;gap:1px;padding:2px;background:rgba(0,0,0,.3);border-radius:4px;--tw:calc(var(--sw)*.55);flex:none}
 .pb{position:relative;flex:none;width:calc(var(--sw)*.95);height:calc(var(--sw)*1.15);border-radius:8px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14);--tw:calc(var(--sw)*.72)}
@@ -49,7 +51,7 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
  font:800 calc(var(--tw,calc(var(--sw)*.8))*.58) "Arial Rounded MT Bold",system-ui,sans-serif;touch-action:none}
 .t::after{content:"";position:absolute;bottom:12%;width:24%;aspect-ratio:1;border-radius:50%;border:max(1.5px,.09em) solid currentColor;opacity:.85}
 .c0{color:var(--r)}.c1{color:var(--b)}.c2{color:var(--k)}.c3{color:var(--y)}.t.w{outline:3px solid var(--gold)}
-.t.sel{transform:translateY(-8px)}.ghost{position:fixed;pointer-events:none;z-index:30;opacity:.92;margin:0}
+.t.sel{transform:translateY(-8px)}.t.w{transform:rotate(180deg)}.t.w.sel{transform:rotate(180deg) translateY(8px)}.ghost{position:fixed;pointer-events:none;z-index:30;opacity:.92;margin:0}
 #lob{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;text-align:center;line-height:1.7}
 #log{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:11px;opacity:.85;z-index:3;white-space:nowrap;background:rgba(0,0,0,.35);padding:1px 8px;border-radius:8px}
 #ctl{display:flex;gap:6px;justify-content:center;align-items:center;padding:4px;flex-wrap:wrap}
@@ -176,11 +178,15 @@ function feedback(o,n){
   if(o&&n.G&&n.G.over&&!(o.G&&o.G.over))showScore()}
 /* Skor tablosu */
 function scoreHtml(){
-  const nm=i=>S.seats[i]||'—';let a=0,b=0;
-  const rows=S.hist.map(h=>{a+=h.a;b+=h.b;return `<tr><td>${h.r}</td><td>${h.a}</td><td>${h.b}</td><td><b>${a}</b></td><td><b>${b}</b></td></tr>`}).join('');
-  const fin=S.done?`<b>${S.total[0]===S.total[1]?'Berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b>`:'';
-  return `<b>Skor tablosu</b><table><tr><th>El</th><th colspan="2">Bu el</th><th colspan="2">Toplam</th></tr><tr><th></th><th>A</th><th>B</th><th>A</th><th>B</th></tr>${rows||'<tr><td colspan="5">Henüz biten el yok</td></tr>'}</table>
-  <div>Şu an: A <b>${S.total[0]}</b> – B <b>${S.total[1]}</b> (düşük puan iyi)</div><div class="small">A: ${nm(0)} &amp; ${nm(2)}<br>B: ${nm(1)} &amp; ${nm(3)}</div>${fin}<button id="scclose">Kapat</button>`}
+  const nm=i=>S.seats[i]||'—',order=[0,2,1,3];
+  const cols=S.hist.map(x=>({l:x.r+'. el',p:x.p}));
+  if(S.G&&!S.G.over)cols.push({l:S.round+'. el*',p:S.cur});
+  const sum=i=>cols.reduce((a,c)=>a+c.p[i],0);
+  const row=i=>`<tr class="tm${i%2}"><td class="nm">${nm(i)}</td><td><b>${sum(i)}</b></td>${cols.map(c=>`<td>${c.p[i]}</td>`).join('')}</tr>`;
+  const fin=S.done?`<div class="win">${S.total[0]===S.total[1]?'Berabere':S.total[0]<S.total[1]?nm(0)+' & '+nm(2)+' kazandı':nm(1)+' & '+nm(3)+' kazandı'}</div>`:'';
+  return `<b>Skor tablosu</b><div class="scw"><table><tr><th>Oyuncu</th><th>Toplam</th>${cols.map(c=>`<th>${c.l}</th>`).join('')}</tr>${order.map(row).join('')}</table></div>
+  <div class="tts"><div class="tt"><span>${nm(0)} + ${nm(2)}</span><b>${S.total[0]}</b></div><div class="tt"><span>${nm(1)} + ${nm(3)}</span><b>${S.total[1]}</b></div></div>
+  <div class="small">Takım toplamı (en düşük puan kazanır)${cols.some(c=>c.l.endsWith('*'))?' · * devam eden el':''}</div>${fin}<button id="scclose">Kapat</button>`}
 function showScore(){$('scc').innerHTML=scoreHtml();$('sc').classList.add('on')}
 const mineDiscard=()=>S&&S.G&&!S.G.over&&S.seat>=0&&S.G.turn===S.seat&&S.G.phase==='discard';
 const pileH=a=>a.slice(-3).map((t,k)=>`<span style="transform:translate(calc(-50% + ${k*3}px),calc(-50% - ${k*3}px))">${tile(t)}</span>`).join('');

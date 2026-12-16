@@ -6,13 +6,14 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; 
 const wss=new WebSocketServer({server:srv});
 const P=new Map(), seats=[null,null,null,null];
 const TURN=60000;let assist=true;
-let hist=[],roundStart=[0,0];
+let hist=[],pp=[0,0,0,0];
 let G=null,total=[0,0],round=0,log=[],host=null,maxRounds=3,done=false;
 const send=(p,m)=>p.ws&&p.ws.readyState===1&&p.ws.send(JSON.stringify(m));
 const say=s=>{log.push(s);log=log.slice(-5)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}};
 const name=i=>P.get(seats[i]).name;
-const pen=(s,why)=>{total[s%2]+=PENALTY;say(`${name(s)} takımına +${PENALTY} ceza (${why})`)};
+const addp=(s,v)=>{pp[s]+=v;total[s%2]+=v};
+const pen=(s,why)=>{addp(s,PENALTY);say(`${name(s)} takımına +${PENALTY} ceza (${why})`)};
 const swapAt=(t,m)=>{
   if(isW(t))return -1;
   const k=m.findIndex(isW);if(k<0)return -1;
@@ -39,7 +40,7 @@ function gval(ts){
 }
 function start(){
   if(done){total=[0,0];round=0;done=false;hist=[]}
-  roundStart=[...total];
+  pp=[0,0,0,0];
   let d=[],id=0;
   for(let k=0;k<2;k++)for(let c=0;c<4;c++)for(let n=1;n<=13;n++)d.push({id:id++,c,n});
   shuffle(d);const ind=d.pop(),ok={c:ind.c,n:ind.n%13+1};
@@ -52,14 +53,14 @@ function start(){
 function endRound(w,okeyFin){
   G.over=true;G.winner=w;
   const pts=i=>G.opened[i]?G.hands[i].reduce((a,t)=>a+t.n,0):202;
-  if(w<0){for(let i=0;i<4;i++)total[i%2]+=pts(i);say('Deste bitti, el sona erdi.')}
+  if(w<0){for(let i=0;i<4;i++)addp(i,pts(i));say('Deste bitti, el sona erdi.')}
   else{
     const opp=1-w%2,mult=(G.cift[w]||okeyFin)?2:1,none=!G.opened.some((o,i)=>o&&i!==w);
-    total[w%2]-=101;
-    if(none){total[opp]+=800;say(`${name(w)} kimse açmadan bitirdi: rakibe +800, kendine -101`)}
-    else{total[opp]+=pts(opp)*mult+pts(opp+2)*mult;say(`${name(w)} bitirdi (-101)${mult>1?', rakip eli x2 ('+(G.cift[w]?'çift':'okey')+')':''}`)}
+    addp(w,-101);
+    if(none){addp(opp,400);addp(opp+2,400);say(`${name(w)} kimse açmadan bitirdi: rakibe +800, kendine -101`)}
+    else{addp(opp,pts(opp)*mult);addp(opp+2,pts(opp+2)*mult);say(`${name(w)} bitirdi (-101)${mult>1?', rakip eli x2 ('+(G.cift[w]?'çift':'okey')+')':''}`)}
   }
-  hist.push({r:round,a:total[0]-roundStart[0],b:total[1]-roundStart[1]});
+  hist.push({r:round,p:[...pp]});
   if(round>=maxRounds){done=true;say('Oyun bitti.')}
 }
 function discard(me,id){
@@ -68,13 +69,15 @@ function discard(me,id){
   if(!h.length)return endRound(me,isW(t));
   if(isW(t))pen(me,'okey attı');
   else if(allMelds().some(([a,b])=>fits(t,G.melds[a][b])))pen(me,'işlek taş attı');
-  G.piles[me].push(t);G.turn=(me+1)%4;G.phase='draw';G.deadline=Date.now()+TURN;G.botAt=Date.now()+1500;
+  G.piles[me].push(t);
+  if(!G.deck.length)return endRound(-1);
+  G.turn=(me+1)%4;G.phase='draw';G.deadline=Date.now()+TURN;G.botAt=Date.now()+1500;
 }
 function autoPlay(){
   const me=G.turn,h=G.hands[me];
   say(`${name(me)} süresinde taş atmadı, otomatik taş atıldı`);
   if(G.pend&&G.pend.seat===me){const i=h.findIndex(t=>t.id===G.pend.id);if(i>=0){G.piles[G.pend.from].push(h.splice(i,1)[0]);G.phase='draw'}G.pend=null}
-  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';if(!G.deck.length)return endRound(-1)}
+  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard'}
   let t=h.find(x=>x.id===G.lastDraw);
   if(!t||isW(t))t=h.filter(x=>!isW(x)).sort((a,b)=>b.n-a.n)[0]||h[0];
   discard(me,t.id);
@@ -102,7 +105,7 @@ function botPick(h){
   return pool.sort((a,b)=>sc(a)-sc(b)||b.n-a.n)[0].id}
 function botMove(){
   const me=G.turn;let h=G.hands[me];
-  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';if(!G.deck.length)return endRound(-1)}
+  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard'}
   if(!G.opened[me]){
     const gs=botGroups(h).filter(g=>gval(g)>0),v0=gs.reduce((a,g)=>a+gval(g),0);
     if(v0>=OPEN){
@@ -112,7 +115,7 @@ function botMove(){
         const ids=used.map(t=>t.id),v=gs.reduce((a,g)=>a+gval(g),0);
         G.hands[me]=h.filter(t=>!ids.includes(t.id));h=G.hands[me];
         G.melds[me].push(...gs);G.opened[me]=1;G.openSum[me]+=v;say(`${name(me)} elini açtı`);
-        const bn=v>=B2?2:v>=B1?1:0;if(bn){total[me%2]-=101*bn;say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
+        const bn=v>=B2?2:v>=B1?1:0;if(bn){addp(me,-101*bn);say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
       }
     }
   }
@@ -152,8 +155,8 @@ function act(p,m){
   if(m.t==='rounds'){if(p.id===host&&(!G||G.over)&&m.n>=1&&m.n<=7)maxRounds=m.n|0;return}
   if(!G||G.over||me<0||G.turn!==me)return;
   const h=G.hands[me];
-  if(m.t==='draw'&&G.phase==='draw'){
-    {const t0=G.deck.pop();h.push(t0);G.lastDraw=t0.id}G.phase='discard';if(!G.deck.length)endRound(-1);
+  if(m.t==='draw'&&G.phase==='draw'&&G.deck.length){
+    {const t0=G.deck.pop();h.push(t0);G.lastDraw=t0.id}G.phase='discard';
   }else if(m.t==='take'&&G.phase==='draw'){
     const prev=(me+3)%4,pile=G.piles[prev];if(!pile.length)return;
     const t=pile.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';
@@ -182,7 +185,7 @@ function act(p,m){
     const first=!G.opened[me];
     if(m.pairs){G.pairs[me].push(...gs);G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else G.melds[me].push(...gs);
     G.opened[me]=1;G.openSum[me]+=osum;G.deadline=Date.now()+TURN;say(`${name(me)} ${m.pairs?'çiftten ':''}elini açtı`);
-    if(first&&bonus){total[me%2]-=101*bonus;say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
+    if(first&&bonus){addp(me,-101*bonus);say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
     used(me,ids);
   }else if(m.t==='add'&&G.phase==='discard'){
     if(!G.opened[me])return err(p,'Önce açmalısın');
@@ -206,7 +209,7 @@ function act(p,m){
 }
 const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
-  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
+  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,cur:pp,bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
       deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,opened:G.opened,over:G.over,winner:G.winner}};
 }
