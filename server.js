@@ -6,6 +6,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; 
 const wss=new WebSocketServer({server:srv});
 const P=new Map(), seats=[null,null,null,null];
 const TURN=60000;let assist=true;
+let hist=[],roundStart=[0,0];
 let G=null,total=[0,0],round=0,log=[],host=null,maxRounds=3,done=false;
 const send=(p,m)=>p.ws&&p.ws.readyState===1&&p.ws.send(JSON.stringify(m));
 const say=s=>{log.push(s);log=log.slice(-5)};
@@ -22,7 +23,9 @@ const swapAt=(t,m)=>{
 };
 const fits=(t,m)=>gval([...m,t])>0||swapAt(t,m)>=0;
 const allMelds=()=>G.melds.flatMap((ms,s)=>ms.map((m,i)=>[s,i]));
-const fixHost=()=>{if(!seats.some(Boolean))host=null;else if(!seats.includes(host))host=seats.find(Boolean)};
+const fixHost=()=>{const hs=seats.filter(x=>x&&!P.get(x).bot);
+  if(!hs.length){seats.forEach((x,i)=>{if(x){P.delete(x);seats[i]=null}});host=null}else if(!hs.includes(host))host=hs[0]};
+const BOTS=['Bot Ali','Bot Ayşe','Bot Veli','Bot Can'];
 const isW=t=>!t.f&&t.c===G.ok.c&&t.n===G.ok.n;
 function gval(ts){
   const nw=ts.filter(t=>!isW(t)),L=ts.length; if(L<3||!nw.length)return 0;
@@ -35,14 +38,15 @@ function gval(ts){
   return 0;
 }
 function start(){
-  if(done){total=[0,0];round=0;done=false}
+  if(done){total=[0,0];round=0;done=false;hist=[]}
+  roundStart=[...total];
   let d=[],id=0;
   for(let k=0;k<2;k++)for(let c=0;c<4;c++)for(let n=1;n<=13;n++)d.push({id:id++,c,n});
   shuffle(d);const ind=d.pop(),ok={c:ind.c,n:ind.n%13+1};
   d.push({id:id++,c:ok.c,n:ok.n,f:1},{id:id++,c:ok.c,n:ok.n,f:1});shuffle(d);
   const first=round++%4;
   const hands=[0,1,2,3].map(i=>d.splice(0,i===first?22:21));
-  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+TURN,lastDraw:-1};
+  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+TURN,lastDraw:-1,pend:null,botAt:Date.now()+1500};
   say(`El ${round} başladı. İlk oyuncu: ${name(first)}`);
 }
 function endRound(w,okeyFin){
@@ -55,6 +59,7 @@ function endRound(w,okeyFin){
     if(none){total[opp]+=800;say(`${name(w)} kimse açmadan bitirdi: rakibe +800, kendine -101`)}
     else{total[opp]+=pts(opp)*mult+pts(opp+2)*mult;say(`${name(w)} bitirdi (-101)${mult>1?', rakip eli x2 ('+(G.cift[w]?'çift':'okey')+')':''}`)}
   }
+  hist.push({r:round,a:total[0]-roundStart[0],b:total[1]-roundStart[1]});
   if(round>=maxRounds){done=true;say('Oyun bitti.')}
 }
 function discard(me,id){
@@ -63,17 +68,75 @@ function discard(me,id){
   if(!h.length)return endRound(me,isW(t));
   if(isW(t))pen(me,'okey attı');
   else if(allMelds().some(([a,b])=>fits(t,G.melds[a][b])))pen(me,'işlek taş attı');
-  G.piles[me].push(t);G.turn=(me+1)%4;G.phase='draw';G.deadline=Date.now()+TURN;
+  G.piles[me].push(t);G.turn=(me+1)%4;G.phase='draw';G.deadline=Date.now()+TURN;G.botAt=Date.now()+1500;
 }
 function autoPlay(){
   const me=G.turn,h=G.hands[me];
   say(`${name(me)} süresinde taş atmadı, otomatik taş atıldı`);
+  if(G.pend&&G.pend.seat===me){const i=h.findIndex(t=>t.id===G.pend.id);if(i>=0){G.piles[G.pend.from].push(h.splice(i,1)[0]);G.phase='draw'}G.pend=null}
   if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';if(!G.deck.length)return endRound(-1)}
   let t=h.find(x=>x.id===G.lastDraw);
   if(!t||isW(t))t=h.filter(x=>!isW(x)).sort((a,b)=>b.n-a.n)[0]||h[0];
   discard(me,t.id);
 }
-setInterval(()=>{if(G&&!G.over&&Date.now()>=G.deadline){autoPlay();push()}},1000);
+function bRuns(pool){const g=[],left=[];
+  for(let c=0;c<4;c++){const seen=new Set(),u=[];
+    pool.filter(t=>t.c===c).sort((a,b)=>a.n-b.n).forEach(t=>seen.has(t.n)?left.push(t):(seen.add(t.n),u.push(t)));
+    let cur=[];const fl=()=>{cur.length>=3?g.push(cur):left.push(...cur);cur=[]};
+    u.forEach(t=>{if(cur.length&&t.n!==cur[cur.length-1].n+1)fl();cur.push(t)});fl()}
+  return[g,left]}
+function bSets(pool){const g=[],left=[];
+  for(let v=1;v<=13;v++){const bc=[];pool.filter(t=>t.n===v).forEach(t=>bc.find(x=>x.c===t.c)?left.push(t):bc.push(t));
+    bc.length>=3?g.push(bc):left.push(...bc)}
+  return[g,left]}
+function botGroups(h){
+  const w=h.filter(isW),n=h.filter(t=>!isW(t));
+  const A=(f1,f2)=>{const[g1,l1]=f1(n),[g2]=f2(l1);return[...g1,...g2]};
+  const fin=gs=>{gs=gs.map(g=>[...g]);w.forEach(x=>{let b=-1,bg=0;gs.forEach((g,i)=>{const d=gval([...g,x])-gval(g);if(d>bg){bg=d;b=i}});if(b>=0)gs[b].push(x)});return gs};
+  const tot=gs=>gs.reduce((a,g)=>a+gval(g),0);
+  return[fin(A(bRuns,bSets)),fin(A(bSets,bRuns))].sort((a,b)=>tot(b)-tot(a))[0]}
+function botPick(h){
+  const c=h.filter(t=>!isW(t));if(!c.length)return h[0].id;
+  const safe=c.filter(t=>!allMelds().some(([a,b])=>fits(t,G.melds[a][b]))),pool=safe.length?safe:c;
+  const sc=t=>h.filter(x=>x!==t&&((x.n===t.n&&x.c!==t.c)||(x.c===t.c&&x.n!==t.n&&Math.abs(x.n-t.n)<=2))).length;
+  return pool.sort((a,b)=>sc(a)-sc(b)||b.n-a.n)[0].id}
+function botMove(){
+  const me=G.turn;let h=G.hands[me];
+  if(G.phase==='draw'){const t=G.deck.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';if(!G.deck.length)return endRound(-1)}
+  if(!G.opened[me]){
+    const gs=botGroups(h).filter(g=>gval(g)>0),v0=gs.reduce((a,g)=>a+gval(g),0);
+    if(v0>=OPEN){
+      let used=gs.flat();
+      if(used.length>=h.length){const g=gs.find(g=>g.length>3);if(g){g.pop();used=gs.flat()}else used=null}
+      if(used){
+        const ids=used.map(t=>t.id),v=gs.reduce((a,g)=>a+gval(g),0);
+        G.hands[me]=h.filter(t=>!ids.includes(t.id));h=G.hands[me];
+        G.melds[me].push(...gs);G.opened[me]=1;G.openSum[me]+=v;say(`${name(me)} elini açtı`);
+        const bn=v>=B2?2:v>=B1?1:0;if(bn){total[me%2]-=101*bn;say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
+      }
+    }
+  }
+  if(G.opened[me])for(const t of [...h]){
+    if(h.length<2)break;
+    for(const [a,b] of allMelds()){const ml=G.melds[a][b];if(gval([...ml,t])>0){ml.push(h.splice(h.indexOf(t),1)[0]);break}}
+  }
+  discard(me,botPick(h));
+}
+setInterval(()=>{
+  if(!G||G.over)return;
+  if(P.get(seats[G.turn]).bot&&Date.now()>=G.botAt){botMove();push();return}
+  if(Date.now()>=G.deadline){autoPlay();push()}
+},1000);
+function used(me,ids){if(G.pend&&G.pend.seat===me&&ids.includes(G.pend.id)){if(G.pend.pen)pen(G.pend.from,`5'ten büyük taş alınıp kullanıldı`);G.pend=null}}
+function describe(m){
+  const nw=m.filter(t=>!isW(t)),L=m.length;
+  if(nw.length>1?nw.every(t=>t.n===nw[0].n):L<=4){
+    const miss=[0,1,2,3].filter(c=>!nw.some(t=>t.c===c));let mi=0;
+    return {k:'set',t:m,pos:m.map(t=>isW(t)?miss[mi++]:t.c)}}
+  const ns=nw.map(t=>t.n),mn=Math.min(...ns),mx=Math.max(...ns);let best=-1,bs=1;
+  for(let st=Math.max(1,mx-L+1);st<=Math.min(mn,14-L);st++){const v=(2*st+L-1)*L/2;if(v>best){best=v;bs=st}}
+  const free=[];for(let v=bs;v<bs+L;v++)if(!ns.includes(v))free.push(v);let fi=0;
+  return {k:'run',t:m,pos:m.map(t=>isW(t)?free[fi++]:t.n)}}
 function act(p,m){
   const me=p.seat;
   if(m.t==='sit'){
@@ -84,6 +147,8 @@ function act(p,m){
   if(m.t==='stand'){if(G&&!G.over)return;if(me>=0)seats[me]=null;p.seat=-1;fixHost();return}
   if(m.t==='start'){if(me>=0&&(!G||G.over)&&seats.every(Boolean))start();return}
   if(m.t==='assist'){if(p.id===host)assist=!!m.on;return}
+  if(m.t==='bot'){if(me>=0&&(!G||G.over)){const q=+m.seat;if(q>=0&&q<4&&!seats[q]){P.set('bot'+q,{id:'bot'+q,name:BOTS[q],seat:q,bot:true,voice:false});seats[q]='bot'+q}}return}
+  if(m.t==='unbot'){if(me>=0&&(!G||G.over)){const q=+m.seat;if(seats[q]&&P.get(seats[q]).bot){P.delete(seats[q]);seats[q]=null}}return}
   if(m.t==='rounds'){if(p.id===host&&(!G||G.over)&&m.n>=1&&m.n<=7)maxRounds=m.n|0;return}
   if(!G||G.over||me<0||G.turn!==me)return;
   const h=G.hands[me];
@@ -92,7 +157,7 @@ function act(p,m){
   }else if(m.t==='take'&&G.phase==='draw'){
     const prev=(me+3)%4,pile=G.piles[prev];if(!pile.length)return;
     const t=pile.pop();h.push(t);G.lastDraw=t.id;G.phase='discard';
-    if(t.n>5&&!isW(t))pen(prev,'5 ten büyük taş alındı');
+    G.pend={seat:me,id:t.id,from:prev,pen:t.n>5&&!isW(t)};say(`${name(me)} yerden taş aldı`);
   }else if(m.t==='open'&&G.phase==='discard'){
     if(!Array.isArray(m.groups)||!m.groups.length)return;
     const ids=m.groups.flat();
@@ -111,12 +176,14 @@ function act(p,m){
       if(!G.opened[me]&&sum<OPEN)return err(p,`Açmak için en az ${OPEN} gerekir`);
       if(!G.opened[me])bonus=sum>=B2?2:sum>=B1?1:0;
     }
+    if(G.pend&&G.pend.seat===me&&!ids.includes(G.pend.id))return err(p,'Yerden aldığın taşı açtığın perlerde kullanmalısın (olmuyorsa taşı geri bırak)');
     if(h.length-ids.length<1)return err(p,'Son taşı atmak için elde taş kalmalı');
     G.hands[me]=h.filter(t=>!ids.includes(t.id));
     const first=!G.opened[me];
     if(m.pairs){G.pairs[me].push(...gs);G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else G.melds[me].push(...gs);
     G.opened[me]=1;G.openSum[me]+=osum;G.deadline=Date.now()+TURN;say(`${name(me)} ${m.pairs?'çiftten ':''}elini açtı`);
     if(first&&bonus){total[me%2]-=101*bonus;say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
+    used(me,ids);
   }else if(m.t==='add'&&G.phase==='discard'){
     if(!G.opened[me])return err(p,'Önce açmalısın');
     const t=h.find(x=>x.id===m.id);if(!t)return err(p,'Geçersiz taş');
@@ -125,19 +192,23 @@ function act(p,m){
       const ml=G.melds[a]&&G.melds[a][b];if(!ml)continue;
       const k=swapAt(t,ml);
       if(k>=0){const w=ml[k];ml[k]=t;h[h.indexOf(t)]=w;ok=true;
-        if(a%2!==me%2)pen(a,'okeyi perden alındı');else say(`${name(me)} eşinin perindeki okeyi aldı`);break}
-      if(h.length>1&&gval([...ml,t])>0){ml.push(h.splice(h.indexOf(t),1)[0]);ok=true;break}
+        if(a%2!==me%2)pen(a,'okeyi perden alındı');else say(`${name(me)} eşinin perindeki okeyi aldı`);used(me,[t.id]);break}
+      if(h.length>1&&gval([...ml,t])>0){ml.push(h.splice(h.indexOf(t),1)[0]);ok=true;used(me,[t.id]);break}
     }
     if(!ok)return err(p,'Bu taş işlemiyor');
   }else if(m.t==='discard'&&G.phase==='discard'){
+    if(G.pend&&G.pend.seat===me)return err(p,'Yerden aldığın taşla elini aç ya da taşı işle; olmuyorsa taşı geri bırak');
     discard(me,m.id);
+  }else if(m.t==='giveback'&&G.phase==='discard'&&G.pend&&G.pend.seat===me){
+    const i=h.findIndex(t=>t.id===G.pend.id);if(i<0)return;
+    G.piles[G.pend.from].push(h.splice(i,1)[0]);G.pend=null;G.phase='draw';say(`${name(me)} taşı geri bıraktı`);
   }
 }
 const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
-  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,pen:PENALTY,
+  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
-      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds,pairs:G.pairs,sum:G.openSum,opened:G.opened,over:G.over,winner:G.winner}};
+      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,opened:G.opened,over:G.over,winner:G.winner}};
 }
 const push=()=>P.forEach(p=>send(p,view(p)));
 wss.on('connection',ws=>{
@@ -171,3 +242,5 @@ wss.on('connection',ws=>{
   });
 });
 srv.listen(PORT,()=>console.log('101 oyunu hazır: port '+PORT));
+
+if(process.env.TEST)module.exports={get G(){return G},get total(){return total},act,botMove,autoPlay,start,seats,P,push,endRound,describe,set host(v){host=v}};
