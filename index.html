@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b2447"><link rel="manifest" href="/manifest.json"><title>101 Masası</title>
 <style>
-:root{--sw:min(calc((100vw - 132px)/15),8.6vh);--r:#c8372d;--b:#2457a6;--k:#1c1c1c;--y:#d98a00;--gold:#f2b705;--gw:calc(var(--sw)*1.6)}
+:root{--sw:min(calc((100vw - 150px)/15),8.2vh,60px);--r:#c8372d;--b:#2457a6;--k:#1c1c1c;--y:#d98a00;--gold:#f2b705;--gw:calc(var(--sw)*1.6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;height:100dvh;margin:0;-webkit-touch-callout:none;background:#06281a;color:#fff;font:13px/1.2 system-ui,"Trebuchet MS",sans-serif;overscroll-behavior:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -26,11 +26,11 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .pill b{max-width:90px;overflow:hidden;text-overflow:ellipsis}.vb:has(.bd) span{display:none}.vb .bd{padding:0 4px}.vb{gap:5px}.vb b{flex:0 1 auto;min-height:0;overflow:hidden;text-overflow:ellipsis}.vb span,.vb em{flex:none}
 .bd{background:var(--gold);color:#222;border-radius:10px;padding:1px 6px;font-style:normal;font-weight:800}
 .turn{box-shadow:0 0 0 2px var(--gold)}.tm{font-style:normal;color:var(--gold);font-weight:800}.tm.low{color:#ff6b5e}
-#tbl{grid-column:2;grid-row:2;position:relative;display:grid;grid-template-columns:1fr 1fr calc(var(--sw)*1.55) calc(var(--sw)*1.5);margin:2px 0 4px;border:2px solid #052412;border-radius:6px;min-height:0;overflow:hidden;
+#tbl{grid-column:2;grid-row:2;position:relative;display:grid;grid-template-columns:1fr 1fr calc(var(--sw)*1.55) calc(var(--sw)*1.5);grid-template-rows:minmax(0,1fr);margin:2px 0 4px;border:2px solid #052412;border-radius:6px;min-height:0;overflow:hidden;
  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 18px),rgba(0,0,0,.18);box-shadow:inset 0 0 16px rgba(0,0,0,.5)}
-.half{position:relative;overflow:auto;padding:3px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;border-right:1px solid rgba(255,255,255,.3)}
+.half{container-type:inline-size;min-width:0;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;position:relative;overflow:auto;padding:3px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;border-right:1px solid rgba(255,255,255,.3)}
 .half::after{content:attr(data-l);position:absolute;right:6px;bottom:2px;font-size:30px;font-weight:800;opacity:.12;pointer-events:none}
-#prs{overflow:auto;padding:3px;border-right:1px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;gap:3px}
+#prs{container-type:inline-size;min-width:0;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;overflow:auto;padding:3px;border-right:1px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;gap:3px}
 #side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:3px;text-align:center}#side small{font-size:8px;opacity:.7}
 .mg{display:inline-flex;gap:1px;padding:2px;background:rgba(0,0,0,.3);border-radius:5px;--tw:calc(var(--sw)*.56);align-self:flex-start}
 .ms{width:var(--tw);height:calc(var(--tw)*1.35);flex:none;border-radius:3px}.ms.em{border:1px dashed rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}
@@ -46,9 +46,9 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .pb>span{position:absolute;left:50%;top:50%}.pb.pick,.pb.ok,.dk.pick{animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 12px 2px var(--gold)}}
 #drop{width:calc(var(--sw)*1.45);height:calc(var(--sw)*1.85);--tw:calc(var(--sw)*1.05);font-size:13px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.45);font-size:11px;font-weight:800}
 .dk{width:calc(var(--sw)*.9);height:calc(var(--sw)*1.2);border-radius:6px;background:linear-gradient(#dccfae,#b9ab86);color:#4a3d22;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--sw)*.45);box-shadow:0 3px 0 #7d704c,0 5px 6px rgba(0,0,0,.5)}.dk.pick{cursor:pointer}
-.t{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--tw,calc(var(--sw)*.8));height:calc(var(--tw,calc(var(--sw)*.8))*1.35);border-radius:5px;padding-bottom:14%;
+.t{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--tw,calc(var(--sw)*.8));height:calc(var(--tw,calc(var(--sw)*.8))*1.35);border-radius:5px;padding-bottom:calc(var(--tw,calc(var(--sw)*.8))*.12);
  background:linear-gradient(#fffef9,#f1e8d2);box-shadow:inset 0 -3px 0 #d9ccaa,inset 0 1px 0 #fff,0 2px 0 #9a8b62,0 3px 4px rgba(0,0,0,.5);
- font:800 calc(var(--tw,calc(var(--sw)*.8))*.58) "Arial Rounded MT Bold",system-ui,sans-serif;touch-action:none}
+ font:800 calc(var(--tw,calc(var(--sw)*.8))*.58) "Arial Rounded MT Bold",system-ui,sans-serif}
 .t::after{content:"";position:absolute;bottom:12%;width:24%;aspect-ratio:1;border-radius:50%;border:max(1.5px,.09em) solid currentColor;opacity:.85}
 .c0{color:var(--r)}.c1{color:var(--b)}.c2{color:var(--k)}.c3{color:var(--y)}.t.w{outline:3px solid var(--gold)}
 .t.sel{transform:translateY(-8px)}.t.w{background:repeating-linear-gradient(45deg,#d6c79f 0 4px,#c4b385 4px 8px);color:transparent;box-shadow:inset 0 0 0 2px #8d7f5a,0 2px 0 #7d704c,0 3px 4px rgba(0,0,0,.5)}.t.w::after{display:none}.t.gt{outline:2px dashed #35c9ff;outline-offset:-1px}
@@ -70,8 +70,15 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .row::after{content:"";grid-column:1/-1;height:9px;margin:-6px -5px 0;position:relative;z-index:2;background:linear-gradient(#d09a56,#9a6630);border-radius:0 0 5px 5px;box-shadow:0 2px 0 #2d1a0b}
 .row+.row{margin-top:7px}
 .slot{aspect-ratio:1/1.35;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}.slot.hov{background:rgba(242,183,5,.35)}
-.slot .t{width:100%;height:100%;font-size:calc(var(--sw)*.6)}
+.slot .t{width:100%;height:100%;font-size:calc(var(--sw)*.6);padding-bottom:calc(var(--sw)*.13);touch-action:none}.pb.pick .t,.dk.pick{touch-action:none}
 @media(orientation:portrait){:root{--sw:calc((100vw - 48px)/15)}#rackrow{flex-wrap:wrap}#lb,#rb{flex-direction:row;flex:1 1 40%;order:1}#rb{order:2}.sd{height:34px;width:auto}#rack{order:3}}
+#p3{width:calc(var(--sw)*1.45);height:calc(var(--sw)*1.85);--tw:calc(var(--sw)*1.05)}
+.swrow{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:13px}.swrow>span{opacity:.55}.swrow>span.act{opacity:1;font-weight:800;color:var(--gold)}.swrow small{font-size:10px}
+#set label.sw{display:inline-block;position:relative;width:56px;height:30px}.sw input{opacity:0;width:0;height:0}.sl{position:absolute;inset:0;border-radius:30px;background:#5a6b86;transition:.2s}
+.sl::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+.sl{background:#2fbf71}.sw input:checked+.sl::before{transform:translateX(26px)}
+#set button.warn{background:#c8372d;color:#fff}#set .small{font-size:12px;opacity:.85}
+@supports (width:1cqw){.mg{--tw:min(calc(var(--sw)*.56),calc((100cqw - 14px)/13))}.pr{--tw:min(calc(var(--sw)*.55),calc((100cqw - 10px)/2))}}
+@media (max-height:430px){#top{padding:1px 6px}#top button{padding:3px 7px;font-size:11px}.me{padding:2px 8px}.bt{font-size:11px;padding:5px 7px}.sd{width:42px}}
 #chat{position:fixed;top:0;right:0;bottom:0;width:min(300px,82vw);background:#1c130d;border-left:2px solid #c9a227;display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px;z-index:40}#chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #chat.on{display:flex}#msgs{overflow:auto;flex:1;min-height:90px}#msgs p{margin:3px 0}#msgs i{opacity:.6}
 #cin{display:flex;gap:6px;margin-top:6px}#cin input{flex:1}
@@ -165,20 +172,21 @@ function autoPairs(h){
   h.filter(t=>isWc(t)||isGTc(t)).forEach(w=>{const x=left.shift();if(x)prs.push([w,x])});
   return prs}
 /* Istaka: 2 sıra x 15 slot; yan yana taşlar bir blok, boşluk bloğu ayırır */
+let wantSlot=null,nArm=0;
 function sync(hand){
   const ids=new Set(hand.map(t=>t.id));slots=slots.map(x=>x!=null&&ids.has(x)?x:null);
   const empty=slots.every(x=>x==null),have=new Set(slots.filter(x=>x!=null));
   if(empty&&hand.length>=15){
-    if(S.assist)arrange(autoGroups(hand)[0],hand);
-    else arrange([0,1,2,3].map(c=>hand.filter(t=>t.c===c).sort((a,b)=>a.n-b.n)).filter(g=>g.length),hand);
+    const gs=autoGroups(hand),ps=autoPairs(hand);
+    arrange(ps.length>=6||(ps.length>=5&&gs[1]<101)?ps:gs[0],hand);
     return}
-  hand.forEach(t=>{if(have.has(t.id))return;const k=empty?slots.indexOf(null):slots.lastIndexOf(null);if(k>=0){slots[k]=t.id;have.add(t.id)}})}
+  hand.forEach(t=>{if(have.has(t.id))return;const k=(wantSlot!=null&&slots[wantSlot]==null)?wantSlot:(empty?slots.indexOf(null):slots.lastIndexOf(null));wantSlot=null;if(k>=0){slots[k]=t.id;have.add(t.id)}})}
 function blocks(by){const out=[];
   for(let r=0;r<2;r++){let cur=[];for(let c=0;c<=COLS;c++){const x=c<COLS?slots[r*COLS+c]:null;if(x!=null)cur.push(by[x]);else{if(cur.length)out.push(cur);cur=[]}}}
   return out}
 function arrange(gs,hand){
   const used=new Set(gs.flat().map(t=>t.id)),rest=hand.filter(t=>!used.has(t.id)).sort((a,b)=>a.c-b.c||a.n-b.n);
-  const ns=Array(N).fill(null);let p=0;const gap=gs.reduce((s,g)=>s+g.length+1,0)+rest.length<=N-2?1:0;
+  const ns=Array(N).fill(null);let p=0;const gap=gs.reduce((s,g)=>s+g.length+1,0)+rest.length<=N?1:0;
   const put=t=>{let k=p<N&&ns[p]==null?p:ns.indexOf(null);ns[k]=t.id;p=k+1};
   gs.forEach(g=>{const col=p%COLS;if(gap&&col&&g.length>COLS-col)p+=COLS-col;g.forEach(put);p+=gap});
   rest.forEach(put);slots=ns}
@@ -238,13 +246,13 @@ function render(){
   const cd=G&&mine&&G.phase==='draw';
   $('side').innerHTML=G?`<div id="gs" class="${mineDiscard()&&hand.length===1?'pulse':''}">${tile(G.ind)}<br><small>gösterge</small></div><div class="dk ${cd?'pick':''}" ${cd?'data-draw="1"':''}>${G.deck}</div>`:'';
   $('lob').style.display=lobby?'flex':'none';
-  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b><br>`:''}${S.host?`Kurucu: ${S.host}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'otomatik toplama açık':'manuel'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${'AB'[i%2]}): ${S.seats[i]?S.seats[i]+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
+  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b><br>`:''}${S.host?`Kurucu: ${S.host}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'yardımlı (45 sn)':'yardımsız (90 sn)'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${'AB'[i%2]}): ${S.seats[i]?S.seats[i]+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
   $('log').textContent=S.log[S.log.length-1]||'';
   const on=mine&&G.phase==='discard',play=G&&!G.over&&S.seat>=0;
   let c='';
   if(lobby)c=`<button data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>${S.seat>=0?'<button data-stand="1">Kalk</button>':''}`;
   else if(S.seat>=0){
-    c=`<div class="me ${mine?'turn':''}"><b>${S.seats[S.seat]}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(G.pend&&G.pend.seat===S.seat?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+(S.seats[G.turn]||'')}</div><button class="bt i" data-a="add" ${on&&sel.size===1?'':'disabled'}>İŞLE</button>${mine&&G.pend&&G.pend.seat===S.seat?'<button class="bt" style="background:#2fbf71" data-a="giveback">↩ Taşı geri bırak</button>':''}`;
+    c=`<div class="me ${mine?'turn':''}"><b>${S.seats[S.seat]}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(G.pend&&G.pend.seat===S.seat?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+(S.seats[G.turn]||'')}</div><button class="bt i" data-a="add" ${on&&sel.size===1?'':'disabled'}>İŞLE</button>${S.assist?`<button class="bt i" data-a="autoadd" ${on?'':'disabled'}>İŞLEKLERİ<br>İŞLE</button>`:''}${mine&&G.pend&&G.pend.seat===S.seat?'<button class="bt" style="background:#2fbf71" data-a="giveback">↩ Taşı geri bırak</button>':''}`;
     if(S.assist&&hand.length){const bl=blocks(by);c+=`<div class="cnt"><b>${bl.filter(b=>b.length>=3).reduce((a,b)=>a+gv(b),0)}</b><small>sayı${G.opened[S.seat]?'':' / '+S.need[S.seat%2]}</small></div><div class="cnt"><b>${bl.filter(samePair).length}</b><small>çift${G.opened[S.seat]?'':' / '+S.needP[S.seat%2]}</small></div>`}
   }else c='Seyirci modundasın';
   $('mp').innerHTML=c;
@@ -258,14 +266,17 @@ function render(){
 function settings(){
   if(!$('set').classList.contains('on'))return;
   const h=S.isHost,lob=!S.G||S.G.over;
-  $('setc').innerHTML=`<b>Ayarlar</b><label>Otomatik toplama ve hesaplama<input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}></label>
+  $('setc').innerHTML=`<b>Ayarlar</b>
+  <div class="swrow"><span class="${S.assist?'':'act'}">Yardımsız<br><small>90 sn</small></span><label class="sw"><input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}><span class="sl"></span></label><span class="${S.assist?'act':''}">Yardımlı<br><small>45 sn</small></span></div>
+  <div class="small">Yardımlı: seri/çift diz, işlekleri otomatik işle düğmeleri ve per toplamı sayacı açık, taş atma süresi 45 sn. Yardımsız: tamamen manuel, süre 90 sn. El açınca ya da taş işleyince +30 sn eklenir. ${h?'Ayarı sen kurucu olarak değiştirebilirsin.':'Ayarı yalnızca masa kurucusu ('+(S.host||'-')+') değiştirebilir.'}</div>
   <label>El sayısı<select id="rn" ${h&&lob?'':'disabled'}>${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select></label>
-  <div style="font-size:12px;opacity:.8">${h?'Ayarları sen kurucu olarak değiştirebilirsin.':'Ayarları yalnızca masa kurucusu ('+(S.host||'-')+') değiştirebilir.'}<br>Açıkken: seri/çift diz düğmeleri ve per toplamı görünür. Kapalıyken tamamen manuel.<br>Taş atma süresi 30 sn. El açınca ya da taş işleyince +30 sn eklenir (en fazla 60 sn).</div>
-  <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label><button id="sbtn">Skor tablosu</button><button id="sclose">Kapat</button>`}
+  <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label>
+  <button id="sbtn">Skor tablosu</button><button id="nbtn" class="warn">Yeni oyun (masayı sıfırla)</button><button id="sclose">Kapat</button>`}
 const openMsg=(groups,pairs)=>{tx({t:'open',groups:groups.map(g=>g.map(x=>x.id)),pairs});sel.clear()};
 document.addEventListener('click',e=>{
   if(jd)return;
   if(e.target.id==='scclose'||e.target.id==='sc'){$('sc').classList.remove('on');return}
+  if(e.target.id==='nbtn'){if(Date.now()-nArm<4000){tx({t:'reset'});nArm=0;$('set').classList.remove('on');toast('Masa sıfırlandı')}else{nArm=Date.now();toast('Masayı sıfırlamak için 4 sn içinde tekrar dokun')}return}
   if(e.target.id==='sbtn'){$('set').classList.remove('on');showScore();return}
   if(e.target.closest('#info')){showScore();return}
   if(e.target.id==='sclose'||e.target.id==='set'){$('set').classList.remove('on');return}
@@ -280,6 +291,7 @@ document.addEventListener('click',e=>{
   if(d.bot)tx({t:'bot',seat:+d.bot});if(d.unbot)tx({t:'unbot',seat:+d.unbot});if(d.sit)tx({t:'sit',seat:+d.sit});if(d.stand)tx({t:'stand'});if(d.start)tx({t:'start'});
   const a=d.a;if(!a||!S.G)return;
   if(a==='giveback')return tx({t:'giveback'});
+  if(a==='autoadd')return tx({t:'autoadd'});
   const hand=S.G.hand||[],by=Object.fromEntries(hand.map(t=>[t.id,t]));
   if(a==='seriopen'){const gs=blocks(by).filter(g=>g.length>=3&&gv(g)>0);
     gs.length?openMsg(gs,false):toast('Geçerli per yok. Perleri yan yana, aralarında boşluk bırakarak diz.')}
@@ -293,23 +305,28 @@ document.addEventListener('change',e=>{
   if(e.target.id==='snd')localStorage.osnd=e.target.checked?'1':'0';
   if(e.target.id==='as')tx({t:'assist',on:e.target.checked})});
 /* Sürükle-bırak ve çift dokunma */
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('#rack .t');if(t)drag={id:+t.dataset.id,x:e.clientX,y:e.clientY,on:false,el:t,g:null}});
+document.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('#rack .t');
+  if(t){drag={kind:'rack',id:+t.dataset.id,x:e.clientX,y:e.clientY,on:false,el:t,g:null};return}
+  const p=e.target.closest('[data-take] .t,[data-draw]');
+  if(p)drag={kind:e.target.closest('[data-draw]')?'draw':'take',x:e.clientX,y:e.clientY,on:false,el:p,g:null}});
 document.addEventListener('pointermove',e=>{
   if(!drag)return;
   if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
     drag.on=true;const w=drag.el.offsetWidth,hh=drag.el.offsetHeight,cs=getComputedStyle(drag.el);
     drag.g=drag.el.cloneNode(true);drag.g.classList.remove('sel','tk');drag.g.classList.add('ghost');
-    drag.g.style.width=w+'px';drag.g.style.height=hh+'px';drag.g.style.fontSize=cs.fontSize;drag.w=w;drag.h=hh;
-    document.body.append(drag.g);drag.el.style.visibility='hidden'}
+    drag.g.style.width=w+'px';drag.g.style.height=hh+'px';drag.g.style.fontSize=cs.fontSize;drag.g.style.paddingBottom=cs.paddingBottom;drag.w=w;drag.h=hh;
+    document.body.append(drag.g);if(drag.kind==='rack')drag.el.style.visibility='hidden'}
   if(drag.on){hov(e);drag.g.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.h/2}px) scale(1.08)`}});
 const endDrag=(e,ok)=>{
   if(!drag)return;const d=drag;drag=null;
-  if(!d.on){if(!ok)return;const now=Date.now();
+  if(!d.on){if(!ok||d.kind!=='rack')return;const now=Date.now();
     if(last.id===d.id&&now-last.t<350){last={id:null,t:0};sel.delete(d.id);if(mineDiscard()){if(S.G.hand.length===1)toast('Son taşı göstergenin üzerine sürükleyerek bitir');else tx({t:'discard',id:d.id})}else toast('Taş atmak için önce taş çekmelisin');return render()}
     last={id:d.id,t:now};sel.has(d.id)?sel.delete(d.id):sel.add(d.id);return render()}
   d.g.remove();document.querySelectorAll('.slot.hov').forEach(x=>x.classList.remove('hov'));jd=true;setTimeout(()=>jd=false,60);
   if(!ok)return render();
   const el=document.elementFromPoint(e.clientX,e.clientY)||document.body,mt=el.closest('[data-meld]'),pq=el.closest('[data-pair]'),sl=el.closest('[data-slot]');
+  if(d.kind!=='rack'){if(el.closest('#rack')){wantSlot=sl?+sl.dataset.slot:null;setTimeout(()=>wantSlot=null,3000);tx({t:d.kind})}return}
   if(el.closest('#gs')){if(mineDiscard()&&S.G.hand.length===1)tx({t:'finish',id:d.id});else toast('Göstergeye yalnızca elindeki son taşı bırakarak eli bitirebilirsin')}
   else if(el.closest('#drop')){if(!mineDiscard())toast('Taş atmak için önce taş çekmelisin');else if(S.G.hand.length===1)toast('Son taşı göstergenin üzerine bırak');else tx({t:'discard',id:d.id})}
   else if(mt)tx({t:'add',id:d.id,to:mt.dataset.meld.split(',').map(Number)});
