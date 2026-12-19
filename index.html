@@ -52,6 +52,8 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .t::after{content:"";position:absolute;bottom:12%;width:24%;aspect-ratio:1;border-radius:50%;border:max(1.5px,.09em) solid currentColor;opacity:.85}
 .c0{color:var(--r)}.c1{color:var(--b)}.c2{color:var(--k)}.c3{color:var(--y)}.t.w{outline:3px solid var(--gold)}
 .t.sel{transform:translateY(-8px)}.t.w{background:repeating-linear-gradient(45deg,#d6c79f 0 4px,#c4b385 4px 8px);color:transparent;box-shadow:inset 0 0 0 2px #8d7f5a,0 2px 0 #7d704c,0 3px 4px rgba(0,0,0,.5)}.t.w::after{display:none}.t.gt{outline:2px dashed #35c9ff;outline-offset:-1px}
+.t.ik{outline:2px solid #2fbf71;outline-offset:-1px}.t.ik2{outline:2px solid #b47bff;outline-offset:-1px}
+.t.ik::before,.t.ik2::before{position:absolute;top:2%;right:6%;font-size:calc(var(--sw)*.32);line-height:1;filter:drop-shadow(0 0 1px #000)}.t.ik::before{content:"⚡"}.t.ik2::before{content:"↺";color:#b47bff;font-weight:800}
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:30;margin:0;will-change:transform;box-shadow:0 8px 14px rgba(0,0,0,.55)}
 #gs{border-radius:8px;padding:2px}#gs.pulse .t{animation:pl 1s infinite}
 #lob{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;text-align:center;line-height:1.7}
@@ -164,6 +166,15 @@ function autoGroups(h){
   const fin=gs=>{gs=gs.map(g=>[...g]);w.forEach(x=>{let b=-1,bg=0;gs.forEach((g,i)=>{const d=gv([...g,x])-gv(g);if(d>bg){bg=d;b=i}});if(b>=0)gs[b].push(x)});return gs};
   return[fin(A(runs,sets)),fin(A(sets,runs))].map(gs=>[gs,gs.reduce((s,g)=>s+gv(g),0)]).sort((a,b)=>b[1]-a[1])[0]}
 const samePair=g=>g.length===2&&(isWc(g[0])||isWc(g[1])||isGTc(g[0])||isGTc(g[1])||(g[0].c===g[1].c&&g[0].n===g[1].n));
+function swapAtC(t,m){
+  if(isWc(t))return -1;const k=m.findIndex(isWc);if(k<0)return -1;
+  const nm=m.map((y,j)=>j===k?t:y),nw=m.filter(x=>!isWc(x));if(!gv(nm))return -1;
+  if(nw.every(x=>x.n===nw[0].n))return nm.length===4&&!nm.some(isWc)?k:-1;
+  const ns=nw.map(x=>x.n);return t.n>Math.min(...ns)&&t.n<Math.max(...ns)?k:-1}
+const fitsMeldC=t=>S.G.melds.some(ms=>ms.some(d=>gv([...d.t,t])>0||swapAtC(t,d.t)>=0));
+const pairSwapC=t=>S.G.pairs.some((ps,s)=>s!==S.seat&&ps.some(pr=>{const k=pr.findIndex(x=>isWc(x)||isGTc(x)),o=pr[1-k];
+  return k>=0&&!isWc(o)&&!isGTc(o)&&!isWc(t)&&!isGTc(t)&&o.c===t.c&&o.n===t.n}));
+const ikCls=t=>!S.assist||!S.G||S.G.over||isWc(t)?'':fitsMeldC(t)?' ik':pairSwapC(t)?' ik2':'';
 function autoPairs(h){
   const m={};h.filter(t=>!isWc(t)&&!isGTc(t)).forEach(t=>(m[t.c+'-'+t.n]=m[t.c+'-'+t.n]||[]).push(t));
   const prs=[],left=[];
@@ -259,7 +270,7 @@ function render(){
   $('lb').innerHTML=play?`<button class="sd o" data-a="pairopen" ${on?'':'disabled'}>ÇİFT<br>AÇ</button>${S.assist?'<button class="sd" data-a="pairarr">ÇİFT<br>DİZ</button>':''}`:'';
   $('rb').innerHTML=play?`<button class="sd g" data-a="seriopen" ${on?'':'disabled'}>SERİ<br>AÇ</button>${S.assist?'<button class="sd" data-a="seriarr">SERİ<br>DİZ</button>':''}`:'';
   $('rackrow').style.display=play?'flex':'none';
-  const row=r=>`<div class="row">${slots.slice(r*COLS,r*COLS+COLS).map((x,k)=>`<div class="slot" data-slot="${r*COLS+k}">${x!=null&&by[x]?tile(by[x],(sel.has(x)?'sel':'')+(G.pend&&G.pend.id===x?' tk':'')):''}</div>`).join('')}</div>`;
+  const row=r=>`<div class="row">${slots.slice(r*COLS,r*COLS+COLS).map((x,k)=>`<div class="slot" data-slot="${r*COLS+k}">${x!=null&&by[x]?tile(by[x],(sel.has(x)?'sel':'')+(G.pend&&G.pend.id===x?' tk':'')+ikCls(by[x])):''}</div>`).join('')}</div>`;
   $('rack').innerHTML=row(0)+row(1);
   settings();if($('sc').classList.contains('on'))$('scc').innerHTML=scoreHtml();
 }
@@ -268,7 +279,7 @@ function settings(){
   const h=S.isHost,lob=!S.G||S.G.over;
   $('setc').innerHTML=`<b>Ayarlar</b>
   <div class="swrow"><span class="${S.assist?'':'act'}">Yardımsız<br><small>90 sn</small></span><label class="sw"><input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}><span class="sl"></span></label><span class="${S.assist?'act':''}">Yardımlı<br><small>45 sn</small></span></div>
-  <div class="small">Yardımlı: seri/çift diz, işlekleri otomatik işle düğmeleri ve per toplamı sayacı açık, taş atma süresi 45 sn. Yardımsız: tamamen manuel, süre 90 sn. El açınca ya da taş işleyince +30 sn eklenir. ${h?'Ayarı sen kurucu olarak değiştirebilirsin.':'Ayarı yalnızca masa kurucusu ('+(S.host||'-')+') değiştirebilir.'}</div>
+  <div class="small">Yardımlı: seri/çift diz, işlekleri otomatik işle düğmeleri, per toplamı sayacı ve taş işaretleri açık (⚡ işlek taş, atarsan ceza; ↺ çiftten okey/gösterge alabilen taş), taş atma süresi 45 sn. Yardımsız: tamamen manuel, süre 90 sn. El açınca ya da taş işleyince +30 sn eklenir. ${h?'Ayarı sen kurucu olarak değiştirebilirsin.':'Ayarı yalnızca masa kurucusu ('+(S.host||'-')+') değiştirebilir.'}</div>
   <label>El sayısı<select id="rn" ${h&&lob?'':'disabled'}>${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label>
   <button id="sbtn">Skor tablosu</button><button id="nbtn" class="warn">Yeni oyun (masayı sıfırla)</button><button id="sclose">Kapat</button>`}

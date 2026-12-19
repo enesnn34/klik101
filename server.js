@@ -298,10 +298,12 @@ function act(p,m){
   }else if(m.t==='pswap'&&G.phase==='discard'){
     const [a,b]=Array.isArray(m.to)?m.to:[-1,-1],pr=G.pairs[a]&&G.pairs[a][b],t=h.find(x=>x.id===m.id);
     if(!pr||!t||a===me)return err(p,'Bu taşla göstergeyi alamazsın');
-    const k=pr.findIndex(isGT),o=pr[1-k];
-    if(k<0||isW(o)||isW(t)||isGT(t)||o.c!==t.c||o.n!==t.n)return err(p,'Göstergeyi almak için çiftteki taşın aynısı elinde olmalı');
-    const gt=pr[k];pr[k]=t;h[h.indexOf(t)]=gt;
-    say(`${name(me)} göstergeyi aldı (ceza yok)`);used(me,[t.id]);bump();
+    const k=pr.findIndex(x=>isW(x)||isGT(x)),o=pr[1-k];
+    if(k<0||isW(o)||isGT(o)||isW(t)||isGT(t)||o.c!==t.c||o.n!==t.n)return err(p,'Okeyi ya da göstergeyi almak için çiftteki taşın aynısı elinde olmalı');
+    const got=pr[k];pr[k]=t;h[h.indexOf(t)]=got;
+    if(isW(got)){if(a%2!==me%2)pen(a,'okeyi çiftten alındı');else say(`${name(me)} eşinin çiftindeki okeyi aldı`)}
+    else say(`${name(me)} göstergeyi aldı (ceza yok)`);
+    used(me,[t.id]);bump();
   }else if(m.t==='giveback'&&G.phase==='discard'&&G.pend&&G.pend.seat===me){
     const i=h.findIndex(t=>t.id===G.pend.id);if(i<0)return;
     G.piles[G.pend.from].push(h.splice(i,1)[0]);G.pend=null;G.phase='draw';say(`${name(me)} taşı geri bıraktı`);
