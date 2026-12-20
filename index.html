@@ -81,17 +81,32 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 #set button.warn{background:#c8372d;color:#fff}#set .small{font-size:12px;opacity:.85}
 @supports (width:1cqw){.mg{--tw:min(calc(var(--sw)*.56),calc((100cqw - 14px)/13))}.pr{--tw:min(calc(var(--sw)*.55),calc((100cqw - 10px)/2))}}
 @media (max-height:430px){#top{padding:1px 6px}#top button{padding:3px 7px;font-size:11px}.me{padding:2px 8px}.bt{font-size:11px;padding:5px 7px}.sd{width:42px}}
+#splash{position:fixed;inset:0;z-index:100;background:#1b120b;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+#spbg{position:absolute;inset:0;background:url(/splash.jpg) center/cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}
+#spbox{position:relative;width:min(100vw,100dvh);height:min(100vw,100dvh)}#spbox img{width:100%;height:100%;display:block;-webkit-user-drag:none}
+#spgo{position:absolute;left:36%;top:85%;width:28%;height:9.5%;border-radius:22px}
+#splash.ready #spgo{animation:spg 1.3s infinite}@keyframes spg{50%{box-shadow:0 0 18px 6px rgba(255,200,40,.75)}}
+#spbar{position:absolute;left:34%;right:34%;top:82.6%;height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+#spbar i{position:absolute;top:0;bottom:0;width:40%;background:#ffd24a;border-radius:3px;animation:spb 1.1s infinite ease-in-out}@keyframes spb{0%{left:-40%}100%{left:100%}}
+#splash.ready #spbar{display:none}
+#vl .card{max-height:94vh;max-height:94dvh;width:min(460px,94vw)}#vlist{flex:1;min-height:90px;overflow:auto}
+@media (max-height:430px){#vl .small{display:none}#vl .card{padding:10px;gap:6px}}.vctl{display:flex;gap:6px;flex-wrap:wrap}.vctl button{flex:1;background:#2a4a7c;color:#fff}.vctl button.on{background:#2fbf71;color:#04210f}
+.vr{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.15)}.vr small{display:block;opacity:.7;font-size:11px}.vr .vs{margin-left:auto;text-align:right;font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#777;flex:none}.dot.on{background:#2fbf71}.good{color:#2fbf71}.warn{color:#f2b705}.bad{color:#ff6b5e}.dim{opacity:.6}.spk{color:#2fbf71;font-weight:800}
+.meter{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#2fbf71;transition:width .2s}
 #chat{position:fixed;top:0;right:0;bottom:0;width:min(300px,82vw);background:#1c130d;border-left:2px solid #c9a227;display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px;z-index:40}#chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #chat.on{display:flex}#msgs{overflow:auto;flex:1;min-height:90px}#msgs p{margin:3px 0}#msgs i{opacity:.6}
 #cin{display:flex;gap:6px;margin-top:6px}#cin input{flex:1}
-#set,#sc{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}#set.on,#sc.on{display:flex}
-#set .card,#sc .card{background:#16305c;border-radius:12px;padding:16px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
+#set,#sc,#vl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}#set.on,#sc.on,#vl.on{display:flex}
+#set .card,#sc .card,#vl .card{background:#16305c;border-radius:12px;padding:16px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
 #set label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--r);color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:60;max-width:90vw}
 </style></head><body>
+<div id="splash"><div id="spbg"></div><div id="spbox"><img id="spimg" src="/splash.jpg" alt="Klik101 Okey Keyfi"><div id="spgo"></div><div id="spbar"><i></i></div></div></div>
 <div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
 <div id="app">
-<div id="top"><span id="info"></span><span><button id="mic">🎤 Mik: kapalı</button> <button id="spk">🔊 Ses: kapalı</button> <button id="cb">💬</button> <button id="fs">⛶</button> <button id="gear">⚙</button></span></div>
+<div id="top"><span id="info"></span><span><button id="mic">🎤 Mik: kapalı</button> <button id="spk">🔊 Ses: kapalı</button> <button id="vb">🎧</button> <button id="cb">💬</button> <button id="fs">⛶</button> <button id="gear">⚙</button></span></div>
 <div id="hint">Daha rahat oynamak için telefonu yan çevir</div>
 <div id="felt">
 <div id="g2" class="pill"></div>
@@ -105,9 +120,24 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 <div id="chat"><div id="chh"><b>Sohbet</b><button id="chx">✕</button></div><div id="msgs"></div><div id="cin"><input id="ct" maxlength="200" placeholder="Mesaj yaz"><button id="cs">Gönder</button></div></div>
 <div id="set"><div class="card" id="setc"></div></div>
 <div id="sc"><div class="card" id="scc"></div></div>
+<div id="vl"><div class="card"><b>Ses lobisi</b>
+<div class="vctl"><button id="vmic">🎤 Mikrofon</button><button id="vspk">🔊 Ses</button><button id="vref">↻ Sesi yenile</button></div>
+<div class="small">Mikrofon seviyen (konuşunca dolmalı):</div><div class="meter"><i id="vmeter"></i></div>
+<div id="vlist"></div>
+<div class="small">Yeşil nokta: sayfada bağlı. Sesli konuşmak için herkesin <b>Ses</b> ya da <b>Mikrofon</b> düğmesini açıp lobide "bağlı" görünmesi gerekir. Ses gitmiyorsa <b>Sesi yenile</b>ye bas.</div>
+<button id="vclose">Kapat</button></div></div>
 <div id="toast"></div><div id="audio"></div>
 <script>
 const $=id=>document.getElementById(id);
+/* Açılış ekranı: görsel yüklenince OYNA'ya dokunulabilir; başlatıcıdan gelindiyse (?s=1) atlanır */
+(function(){
+  const sp=$('splash');
+  if(/[?&]s=1/.test(location.search)){sp.remove();return}
+  let a=false,b=false;const rd=()=>{if(a&&b)sp.classList.add('ready')},im=$('spimg');
+  if(im.complete)a=true;else{im.onload=im.onerror=()=>{a=true;rd()}}
+  setTimeout(()=>{b=true;rd()},1400);rd();
+  sp.addEventListener('click',()=>{if(!sp.classList.contains('ready'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),450)});
+})();
 const COLS=15,N=30;
 let ws,S=null,sel=new Set(),slots=Array(N).fill(null),drag=null,jd=false,last={id:null,t:0},id=localStorage.oid||'',nm=localStorage.onm||'';
 $('nm').value=nm;
@@ -116,7 +146,7 @@ const tx=m=>ws&&ws.readyState===1&&ws.send(JSON.stringify(m));
 function toast(s){const e=$('toast');e.textContent=s;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',3000)}
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-  ws.onopen=()=>tx({t:'join',name:nm,id});
+  ws.onopen=()=>{tx({t:'join',name:nm,id});if(joined){tx({t:'voice',on:true});tx({t:'vstate',mic:st.mic,snd:st.snd})}};
   ws.onclose=()=>setTimeout(connect,1500);
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='hello'){id=m.id;localStorage.oid=id}
@@ -351,15 +381,21 @@ setInterval(()=>{if(!S||!S.G||S.G.over)return;const r=Math.max(0,S.left-Math.flo
 $('cb').onclick=toggleChat;$('chx').onclick=toggleChat;
 const sendChat=()=>{const v=$('ct').value.trim();if(v){tx({t:'chat',text:v});$('ct').value=''}};
 $('cs').onclick=sendChat;$('ct').onkeydown=e=>e.key==='Enter'&&sendChat();
-/* Sesli sohbet: mikrofon ve ses (hoparlör) ayrı ayrı. WebRTC, sinyalleşme sunucu üzerinden */
-let st={mic:false,snd:false},joined=false,micStream=null,dummy=null,outTrack=null,pcs={};
-function uiVoice(){$('mic').textContent='🎤 Mik: '+(st.mic?'açık':'kapalı');$('spk').textContent='🔊 Ses: '+(st.snd?'açık':'kapalı');$('mic').classList.toggle('on',st.mic);$('spk').classList.toggle('on',st.snd)}
+/* Sesli sohbet + ses lobisi: mikrofon ve ses ayrı, bağlantı ve konuşma durumu lobide */
+let st={mic:false,snd:false},joined=false,micStream=null,dummy=null,outTrack=null,pcs={},pst={},myLv=0,myAn=null,myBuf=null;
+const polite=pid=>!!S&&S.id>pid;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function uiVoice(){
+  $('mic').textContent='🎤 Mik: '+(st.mic?'açık':'kapalı');$('spk').textContent='🔊 Ses: '+(st.snd?'açık':'kapalı');
+  $('mic').classList.toggle('on',st.mic);$('spk').classList.toggle('on',st.snd);$('vmic').classList.toggle('on',st.mic);$('vspk').classList.toggle('on',st.snd);
+  $('vmic').textContent='🎤 Mikrofon: '+(st.mic?'açık':'kapalı');$('vspk').textContent='🔊 Ses: '+(st.snd?'açık':'kapalı');
+  tx({t:'vstate',mic:st.mic,snd:st.snd});vlRender()}
 function joinVoice(){
   if(joined)return true;const a=audio();if(!a){toast('Bu tarayıcı sesi desteklemiyor');return false}
   dummy=a.createMediaStreamDestination();outTrack=dummy.stream.getAudioTracks()[0];joined=true;tx({t:'voice',on:true});return true}
 function leaveIf(){
   if(st.mic||st.snd||!joined)return;
-  joined=false;Object.keys(pcs).forEach(closePeer);tx({t:'voice',on:false});dummy=null;outTrack=null}
+  joined=false;Object.keys(pcs).forEach(closePeer);pst={};tx({t:'voice',on:false});dummy=null;outTrack=null}
 function swapTrack(t){Object.values(pcs).forEach(pc=>pc.getSenders().forEach(s=>s.replaceTrack(t).catch(()=>{})))}
 $('spk').onclick=()=>{
   if(!st.snd){if(!joinVoice())return;st.snd=true}else st.snd=false;
@@ -367,26 +403,68 @@ $('spk').onclick=()=>{
   uiVoice();leaveIf()};
 $('mic').onclick=async()=>{
   if(st.mic){
-    st.mic=false;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+    st.mic=false;myAn=null;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
     outTrack=dummy?dummy.stream.getAudioTracks()[0]:null;swapTrack(outTrack);uiVoice();leaveIf();return}
   let ms;
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch{return toast('Mikrofon izni verilmedi')}
   if(!joinVoice()){ms.getTracks().forEach(t=>t.stop());return}
-  micStream=ms;st.mic=true;outTrack=ms.getAudioTracks()[0];swapTrack(outTrack);uiVoice()};
+  micStream=ms;st.mic=true;outTrack=ms.getAudioTracks()[0];swapTrack(outTrack);
+  try{const a=audio();myAn=a.createAnalyser();myAn.fftSize=256;a.createMediaStreamSource(ms).connect(myAn);myBuf=new Uint8Array(256)}catch(e){myAn=null}
+  uiVoice()};
+function watch(pid,stream){
+  const a=audio();if(!a||!pst[pid])return;
+  try{const an=a.createAnalyser();an.fftSize=256;a.createMediaStreamSource(stream).connect(an);pst[pid].an=an;pst[pid].buf=new Uint8Array(256)}catch(e){}}
+function heal(pid){
+  setTimeout(()=>{const pc=pcs[pid];if(!pc||!joined||pc.connectionState==='connected'||pc.connectionState==='connecting')return;
+    closePeer(pid);if(!polite(pid))callPeer(pid)},3500)}
 function peer(pid){
   if(pcs[pid])return pcs[pid];
-  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcs[pid]=pc;
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcs[pid]=pc;pst[pid]={state:'new',lv:0,last:0};
   pc.addTrack(outTrack,micStream||dummy.stream);
   pc.onicecandidate=e=>e.candidate&&tx({t:'sig',to:pid,data:{ice:e.candidate}});
+  pc.onconnectionstatechange=()=>{if(pcs[pid]!==pc)return;pst[pid].state=pc.connectionState;if(pc.connectionState==='failed'||pc.connectionState==='disconnected')heal(pid);vlRender()};
   pc.ontrack=e=>{let a=document.getElementById('a'+pid);if(!a){a=document.createElement('audio');a.id='a'+pid;a.autoplay=true;a.playsInline=true;$('audio').append(a)}
-    a.muted=!st.snd;a.srcObject=e.streams[0];if(st.snd)a.play().catch(()=>{})};
-  return pc;
-}
+    a.muted=!st.snd;a.srcObject=e.streams[0];if(st.snd)a.play().catch(()=>{});watch(pid,e.streams[0])};
+  return pc}
 async function callPeer(pid){if(!joined)return;const pc=peer(pid);await pc.setLocalDescription(await pc.createOffer());tx({t:'sig',to:pid,data:{sdp:pc.localDescription}})}
 async function onSig(from,d){
-  if(!joined)return;const pc=peer(from);
+  if(!joined)return;
+  if(d.sdp&&d.sdp.type==='offer'){const old=pcs[from];if(old){if(old.signalingState==='have-local-offer'&&!polite(from))return;closePeer(from)}}
+  if(d.ice&&!pcs[from])return;
+  const pc=peer(from);
   if(d.sdp){await pc.setRemoteDescription(d.sdp);if(d.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());tx({t:'sig',to:from,data:{sdp:pc.localDescription}})}}
-  else if(d.ice)try{await pc.addIceCandidate(d.ice)}catch{}
-}
-function closePeer(pid){if(pcs[pid]){pcs[pid].close();delete pcs[pid]}const a=document.getElementById('a'+pid);if(a)a.remove()}
+  else if(d.ice)try{await pc.addIceCandidate(d.ice)}catch{}}
+function closePeer(pid){if(pcs[pid]){pcs[pid].close();delete pcs[pid]}delete pst[pid];const a=document.getElementById('a'+pid);if(a)a.remove()}
+function refreshVoice(){
+  if(!joined)return toast('Önce Ses ya da Mikrofon düğmesini aç');
+  Object.keys(pcs).forEach(closePeer);
+  (S.people||[]).filter(p=>p.voice&&p.on&&p.id!==S.id).forEach(p=>callPeer(p.id));toast('Ses bağlantıları yenileniyor…')}
+/* Seviye ölçümü + lobi */
+const lvl=(an,buf)=>{an.getByteTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));return m/128};
+function vlRender(){
+  const el=$('vl');if(!el.classList.contains('on')||!S)return;
+  const now=Date.now();
+  $('vlist').innerHTML=(S.people||[]).map(p=>{
+    const me=p.id===S.id,x=pst[p.id]||{};
+    const place=p.seat>=0?`Masada · ${'AB'[p.seat%2]} takımı`:'Seyirci, masaya oturmadı';
+    let vs;
+    if(!p.on)vs='<span class="bad">Çevrimdışı</span>';
+    else if(!p.voice)vs='<span class="dim">Sese katılmadı</span>';
+    else{
+      const link=me?'':!joined?'<span class="dim">bağlanmak için Ses aç</span>':x.state==='connected'?'<span class="good">✓ bağlı</span>':(x.state==='failed'||x.state==='disconnected'||x.state==='closed')?'<span class="bad">⚠ kesildi</span>':'<span class="warn">bağlanıyor…</span>';
+      const sp=me?(st.mic&&myLv>.05):(x.lv>.05&&now-x.last<800);
+      const heard=me||sp||!x.last?'':` · son ses ${Math.round((now-x.last)/1000)} sn önce`;
+      vs=`${p.mic?'🎤':'🔇'} ${p.snd?'🔊':'🔈✖'} ${link}${sp?' <span class="spk">🗣 konuşuyor</span>':heard}`}
+    return `<div class="vr"><span class="dot ${p.on?'on':''}"></span><div><b>${esc(p.name)}${me?' (sen)':''}</b><small>${place}</small></div><div class="vs">${vs}</div></div>`}).join('')||'Kimse yok';
+  $('vmeter').style.width=Math.min(100,Math.round(myLv*260))+'%'}
+setInterval(()=>{
+  const now=Date.now();
+  Object.values(pst).forEach(x=>{if(x.an){x.lv=lvl(x.an,x.buf);if(x.lv>.05)x.last=now}});
+  myLv=myAn?lvl(myAn,myBuf):0;
+  const n=S&&S.people?S.people.filter(p=>p.voice&&p.on).length:0,bad=Object.values(pst).some(x=>x.state==='failed'||x.state==='disconnected');
+  $('vb').textContent='🎧'+(n?' '+n:'')+(bad?' ⚠':'');vlRender()},300);
+$('vb').onclick=()=>{$('vl').classList.add('on');vlRender()};
+$('vl').addEventListener('click',e=>{if(e.target.id==='vl'||e.target.id==='vclose')$('vl').classList.remove('on');
+  if(e.target.id==='vmic')$('mic').click();if(e.target.id==='vspk')$('spk').click();if(e.target.id==='vref')refreshVoice()});
+uiVoice();
 </script></body></html>

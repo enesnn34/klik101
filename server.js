@@ -2,9 +2,13 @@ const http=require('http'),fs=require('fs');
 const {WebSocketServer}=require('ws');
 const PENALTY=+process.env.PENALTY||101, OPEN=101,B1=+process.env.BONUS1||141,B2=+process.env.BONUS2||165, PORT=process.env.PORT||3000;
 const page=fs.readFileSync(__dirname+'/index.html');
+const splash=fs.readFileSync(__dirname+'/splash.jpg');
 const manifest=JSON.stringify({name:'101 Masası',short_name:'101',start_url:'/',display:'fullscreen',orientation:'landscape',background_color:'#06281a',theme_color:'#0b2447',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0d4a28"/><rect x="26" y="16" width="48" height="68" rx="8" fill="#f3ead7"/><text x="50" y="60" font-size="30" font-weight="800" text-anchor="middle" fill="#c8372d" font-family="Arial">101</text></svg>';
 const srv=http.createServer((q,r)=>{
+  const u=q.url.split('?')[0];
+  if(u==='/healthz'){r.writeHead(200,{'Content-Type':'text/plain','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});return r.end('ok')}
+  if(u==='/splash.jpg'){r.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400'});return r.end(splash)}
   if(q.url==='/manifest.json'){r.writeHead(200,{'Content-Type':'application/manifest+json'});return r.end(manifest)}
   if(q.url==='/icon.svg'){r.writeHead(200,{'Content-Type':'image/svg+xml'});return r.end(icon)}
   r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(page)});
@@ -311,7 +315,7 @@ function act(p,m){
 }
 const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
-  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,cur:pp,need:G?G.need:[OPEN,OPEN],needP:G?G.needP:[5,5],bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
+  return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,cur:pp,people:[...P.values()].filter(q=>!q.bot).map(q=>({id:q.id,name:q.name,seat:q.seat,on:!!q.ws,voice:!!q.voice,mic:!!q.mic,snd:!!q.snd})),need:G?G.need:[OPEN,OPEN],needP:G?G.needP:[5,5],bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
       deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,opened:G.opened,over:G.over,winner:G.winner}};
 }
@@ -323,25 +327,26 @@ wss.on('connection',ws=>{
     if(m.t==='join'){
       const id=String(m.id||'').slice(0,40)||Math.random().toString(36).slice(2);
       p=P.get(id)||{id,seat:-1,voice:false};
-      p.name=String(m.name||'Misafir').slice(0,16);
+      p.name=String(m.name||'Misafir').replace(/[<>&"'`\\]/g,'').trim().slice(0,16)||'Misafir';
       if(p.ws&&p.ws!==ws)try{p.ws.close()}catch{}
-      if(p.voice){p.voice=false;P.forEach(q=>send(q,{t:'vl',id}))}
+      if(p.voice){p.voice=false;p.mic=false;p.snd=false;P.forEach(q=>send(q,{t:'vl',id}))}
       p.ws=ws;P.set(id,p);send(p,{t:'hello',id});send(p,{t:'chats',list:chats});return push();
     }
     if(!p)return;
     if(m.t==='chat'){const text=String(m.text||'').slice(0,200);if(text){const c={from:p.name,text,sp:p.seat<0};chats.push(c);if(chats.length>60)chats.shift();P.forEach(q=>send(q,{t:'chat',...c}))}return}
     if(m.t==='voice'){
-      if(m.on){send(p,{t:'vp',peers:[...P.values()].filter(q=>q.voice&&q!==p).map(q=>q.id)});p.voice=true}
-      else{p.voice=false;P.forEach(q=>send(q,{t:'vl',id:p.id}))}
-      return;
+      if(m.on){send(p,{t:'vp',peers:[...P.values()].filter(q=>q.voice&&q!==p&&q.ws).map(q=>q.id)});p.voice=true}
+      else{p.voice=false;p.mic=false;p.snd=false;P.forEach(q=>send(q,{t:'vl',id:p.id}))}
+      return push();
     }
+    if(m.t==='vstate'){p.mic=!!m.mic;p.snd=!!m.snd;return push()}
     if(m.t==='sig'){const q=P.get(m.to);if(q)send(q,{t:'sig',from:p.id,data:m.data});return}
     act(p,m);push();
   });
   ws.on('close',()=>{
     if(!p||p.ws!==ws)return;
     p.ws=null;
-    if(p.voice){p.voice=false;P.forEach(q=>send(q,{t:'vl',id:p.id}))}
+    if(p.voice){p.voice=false;p.mic=false;p.snd=false;P.forEach(q=>send(q,{t:'vl',id:p.id}))}
     if(p.seat<0)P.delete(p.id);
     push();
   });
