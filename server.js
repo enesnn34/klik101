@@ -59,18 +59,19 @@ function start(){
   d.push({id:id++,c:ok.c,n:ok.n,f:1},{id:id++,c:ok.c,n:ok.n,f:1});shuffle(d);
   const first=round++%4;
   const hands=[0,1,2,3].map(i=>d.splice(0,i===first?22:21));
-  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+turnMs(),lastDraw:-1,pend:null,padd:[0,0,0,0],acnt:[{},{},{},{}],need:[OPEN,OPEN],needP:[5,5],botAt:Date.now()+1500};
+  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],openP:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+turnMs(),lastDraw:-1,pend:null,padd:[0,0,0,0],acnt:[{},{},{},{}],need:[OPEN,OPEN],needP:[5,5],botAt:Date.now()+1500};
   say(`El ${round} başladı. İlk oyuncu: ${name(first)}`);
 }
 function endRound(w,okeyFin){
   G.over=true;G.winner=w;
-  const pts=i=>G.opened[i]?G.hands[i].reduce((a,t)=>a+t.n,0):202;
+  const bs=i=>G.hands[i].reduce((a,t)=>a+t.n,0),cap=i=>!!(G.opened[i]&&G.cift[i]&&bs(i)>99);
+  const pts=(i,m=1)=>!G.opened[i]?202*m:cap(i)?101:bs(i)*(G.cift[i]?2:1)*m;
   if(w<0){for(let i=0;i<4;i++)addp(i,pts(i));say('Deste bitti, el sona erdi.')}
   else{
     const opp=1-w%2,mult=(G.cift[w]||okeyFin)?2:1,none=!G.opened.some((o,i)=>o&&i!==w);
     addp(w,-101);
     if(none){addp(opp,400);addp(opp+2,400);say(`${name(w)} kimse açmadan bitirdi: rakibe +800, kendine -101`)}
-    else{addp(opp,pts(opp)*mult);addp(opp+2,pts(opp+2)*mult);say(`${name(w)} bitirdi (-101)${mult>1?', rakip eli x2 ('+(G.cift[w]?'çift':'okey')+')':''}`)}
+    else{addp(opp,pts(opp,mult));addp(opp+2,pts(opp+2,mult));say(`${name(w)} bitirdi (-101)${mult>1?', rakip eli x2 ('+(G.cift[w]?'çift':'okey')+')':''}`)}
   }
   hist.push({r:round,p:[...pp]});
   if(round>=maxRounds){done=true;say('Oyun bitti.')}
@@ -158,13 +159,13 @@ function botOpenAdd(me){
   let h=G.hands[me];const mustUse=()=>G.pend&&G.pend.seat===me?G.pend.id:null;
   if(!G.opened[me]){
     const gs=botFill(bestPart(h).groups,h).filter(g=>gval(g)>0),v0=gs.reduce((a,g)=>a+gval(g),0);let did=false;
-    if(v0>=G.need[me%2]){
-      let usd=gs.flat();
+    let usd=gs.flat();
+    if(gs.length&&(v0>=G.need[me%2]||usd.length===h.length-1)){
       if(usd.length>=h.length){const g=gs.find(g=>g.length>3);if(g){g.pop();usd=gs.flat()}else usd=null}
       if(usd&&(mustUse()===null||usd.some(t=>t.id===mustUse()))){
         const ids=usd.map(t=>t.id),v=gs.reduce((a,g)=>a+gval(g),0);
         G.hands[me]=h.filter(t=>!ids.includes(t.id));
-        G.melds[me].push(...gs);G.opened[me]=1;G.openSum[me]+=v;G.need[1-me%2]=Math.max(G.need[1-me%2],v+1);bump();
+        G.melds[me].push(...gs);G.opened[me]=1;G.openSum[me]=v;G.need[1-me%2]=Math.max(G.need[1-me%2],v+1);bump();
         say(`${name(me)} elini açtı (${v})`);const bn=v>=B2?2:v>=B1?1:0;if(bn){addp(me,-101*bn);say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
         used(me,ids);did=true}
     }
@@ -172,7 +173,7 @@ function botOpenAdd(me){
       const ps=botPairs(h);
       if(ps.length>=G.needP[me%2]&&ps.length*2<h.length&&(mustUse()===null||ps.flat().some(t=>t.id===mustUse()))){
         const ids=ps.flat().map(t=>t.id);
-        G.hands[me]=h.filter(t=>!ids.includes(t.id));G.pairs[me].push(...ps);G.cift[me]=1;G.opened[me]=1;
+        G.hands[me]=h.filter(t=>!ids.includes(t.id));G.pairs[me].push(...ps);G.cift[me]=1;G.opened[me]=1;G.openP[me]=ps.length;
         G.needP[1-me%2]=Math.max(G.needP[1-me%2],ps.length+1);bump();say(`${name(me)} çiftten elini açtı (${ps.length} çift)`);
         const bn=ps.length>=9?2:ps.length>=7?1:0;if(bn){addp(me,-101*bn);say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
         used(me,ids)}
@@ -262,14 +263,14 @@ function act(p,m){
         if(!G.cift.some(Boolean))return err(p,'Çift işlemek için önce biri çiftten açmalı');
         if(G.padd[me]+gs.length>3)return err(p,'Bir turda en fazla 3 çift işleyebilirsin');
       }
-      if(!G.opened[me]&&gs.length<G.needP[me%2])return err(p,`Çift açmak için en az ${G.needP[me%2]} çift gerekir`);
+      if(!G.opened[me]&&h.length-ids.length!==1&&gs.length<G.needP[me%2])return err(p,`Çift açmak için en az ${G.needP[me%2]} çift gerekir`);
       if(gs.some(g=>g.length!==2||!(isW(g[0])||isW(g[1])||isGT(g[0])||isGT(g[1])||(g[0].c===g[1].c&&g[0].n===g[1].n))))return err(p,'Geçersiz çift');
     }else{
       if(G.cift[me])return err(p,'Çiftten açtın, per açamazsın');
       const vals=gs.map(gval);
       if(vals.some(v=>!v))return err(p,'Geçersiz per');
       const sum=vals.reduce((a,b)=>a+b);osum=sum;
-      if(!G.opened[me]&&sum<G.need[me%2])return err(p,`Takımın için açılış en az ${G.need[me%2]} olmalı`);
+      if(!G.opened[me]&&h.length-ids.length!==1&&sum<G.need[me%2])return err(p,`Takımın için açılış en az ${G.need[me%2]} olmalı`);
       if(!G.opened[me])bonus=sum>=B2?2:sum>=B1?1:0;
     }
     if(G.pend&&G.pend.seat===me&&!ids.includes(G.pend.id))return err(p,'Yerden aldığın taşı açtığın perlerde kullanmalısın (olmuyorsa taşı geri bırak)');
@@ -278,7 +279,7 @@ function act(p,m){
     const first=!G.opened[me];
     if(first){const o=1-me%2;if(m.pairs)G.needP[o]=Math.max(G.needP[o],gs.length+1);else G.need[o]=Math.max(G.need[o],osum+1)}
     if(m.pairs){G.pairs[me].push(...gs);if(G.opened[me])G.padd[me]+=gs.length;else G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else G.melds[me].push(...gs);
-    G.opened[me]=1;G.openSum[me]+=osum;bump();say(first?`${name(me)} ${m.pairs?'çiftten ':''}elini açtı (${m.pairs?gs.length+' çift':osum})`:`${name(me)} ${gs.length} çift işledi`);
+    G.opened[me]=1;if(first&&!m.pairs)G.openSum[me]=osum;if(first&&m.pairs)G.openP[me]=gs.length;bump();say(first?`${name(me)} ${m.pairs?'çiftten ':''}elini açtı (${m.pairs?gs.length+' çift':osum})`:`${name(me)} ${gs.length} çift işledi`);
     if(first&&bonus){addp(me,-101*bonus);say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
     used(me,ids);
   }else if(m.t==='add'&&G.phase==='discard'){
@@ -317,7 +318,7 @@ const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
   return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,cur:pp,people:[...P.values()].filter(q=>!q.bot).map(q=>({id:q.id,name:q.name,seat:q.seat,on:!!q.ws,voice:!!q.voice,mic:!!q.mic,snd:!!q.snd})),need:G?G.need:[OPEN,OPEN],needP:G?G.needP:[5,5],bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
-      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,opened:G.opened,over:G.over,winner:G.winner}};
+      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,openP:G.openP,cift:G.cift,opened:G.opened,over:G.over,winner:G.winner}};
 }
 const push=()=>P.forEach(p=>send(p,view(p)));
 wss.on('connection',ws=>{
