@@ -99,18 +99,54 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 .cnt.rem{border-color:#ff8a65}.cnt.rem b{color:#ff8a65}
 @media (orientation:landscape) and (min-height:430px){:root{--sw:min(calc((100vw - 150px)/15),10.2vh,62px)}}
 #kick{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:120}#kick .card{background:#16305c;border-radius:12px;padding:18px;width:min(340px,90vw);display:flex;flex-direction:column;gap:12px;text-align:center}
+/* Modallar: başlık sabit, gövde kayar, alt düğme hep görünür */
+.mcard{display:flex;flex-direction:column;max-height:96vh;max-height:96dvh;padding:0!important;gap:0!important;overflow:hidden}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.18);font-size:15px}
+.mx{background:rgba(255,255,255,.14);color:#fff;padding:4px 11px}
+.mb{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.mf{padding:10px 14px;border-top:1px solid rgba(255,255,255,.18);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sc .card.mcard{width:min(1000px,97vw)}#set .card.mcard{width:min(460px,94vw)}#rl .card.mcard{width:min(600px,94vw)}
+@media (max-height:430px){body .chips{display:none}body .mh{padding:6px 12px;font-size:13px}body .tabs{padding-top:6px}body .mb{padding:8px 12px}body .mf{padding:6px 12px}body .vd small{display:none}body .tph{padding:5px 8px}body .tpl{padding:3px 8px}body .tp td{padding:3px}}
+.small{font-size:12px;opacity:.85}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px 0;font-size:12px}.chips span{background:rgba(255,255,255,.1);border-radius:14px;padding:3px 10px}
+.tabs{display:flex;gap:6px;padding:8px 14px 0}.tabs.sub{padding:0}.tabs button{flex:1;background:rgba(255,255,255,.1);color:#fff}.tabs button.on{background:#f2b705;color:#2b1d14}
+.tpw{display:flex;gap:10px}@media(max-width:700px){.tpw{flex-direction:column}}
+.tp{flex:1;min-width:0;border-radius:12px;overflow:hidden;border:2px solid;background:rgba(0,0,0,.25)}.tp.t0{border-color:#3d7bd9}.tp.t1{border-color:#2fa56a}
+.tph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-weight:800}.tph small{font-weight:400;opacity:.75}
+.t0 .tph{background:linear-gradient(90deg,#1b3f7a,#2a62b8)}.t1 .tph{background:linear-gradient(90deg,#14573a,#23895b)}
+.tps{background:rgba(0,0,0,.4);border:2px solid #c9a227;border-radius:10px;padding:2px 10px;font-size:12px}.tps b{color:#ffe08a;font-size:17px}
+.tpl{display:flex;gap:6px;padding:6px 8px}.tpl span{flex:1;background:rgba(0,0,0,.3);border-radius:8px;padding:4px 8px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}.tp th{font-size:10px;opacity:.8;padding:4px 2px;overflow:hidden;text-overflow:ellipsis;max-width:70px}
+.tp td{padding:5px 3px;border-top:1px solid rgba(255,255,255,.12)}.tp td.neg{color:#ff7d70}.tp tr.live td{background:rgba(242,183,5,.16)}.nowl{display:block;color:#ffe08a;font-size:8px;line-height:1}
+.dim{opacity:.6}.tnb{display:flex;gap:6px;padding:10px}.tnb input{flex:1}
+.ft{background:#0b1d3a;border:2px solid var(--gold);border-radius:10px;padding:4px 10px;font-size:12px}.ft b{color:var(--gold);font-size:16px}
+.vd{text-align:center;margin:0 auto}.vd small{display:block;opacity:.75;font-size:11px}
+.stt td.nm{text-align:left;white-space:nowrap}.stt tr.emph td{font-weight:800;color:var(--gold)}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap}.mbtns button{flex:1;background:#2a4a7c;color:#fff}
+.rl h4{margin:10px 0 2px;color:var(--gold)}.rl ul{margin:0;padding-left:18px}.rl li{margin:3px 0;line-height:1.35}
+#emp{position:fixed;top:44px;right:8px;display:none;grid-template-columns:repeat(4,1fr);gap:6px;background:#16305c;border:2px solid #c9a227;border-radius:12px;padding:8px;z-index:60}
+#emp button{font-size:24px;padding:4px 8px;background:rgba(255,255,255,.12)}
+.emo{position:fixed;z-index:70;pointer-events:none;text-align:center;animation:emo 2.6s ease-out forwards}
+.emo span{font-size:46px;display:block}.emo small{background:rgba(0,0,0,.65);padding:1px 8px;border-radius:8px;font-size:11px}
+@keyframes emo{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-200%) scale(1)}}
+button.gstart{background:linear-gradient(#3ddc84,#16934f);color:#032612;border:2px solid #b8ffd4;box-shadow:0 0 14px rgba(61,220,132,.7);padding:10px 24px;font-size:15px}
+button.gnext{background:linear-gradient(#ffd24a,#e08b00);color:#2b1700;border:2px solid #fff0b3;box-shadow:0 0 14px rgba(255,190,40,.7);padding:10px 24px;font-size:15px}
+button.gnew{background:linear-gradient(#b07bff,#6a3fd1);color:#fff;border:2px solid #e3d0ff;box-shadow:0 0 14px rgba(160,110,255,.7);padding:10px 24px;font-size:15px}
+button.gstart:disabled,button.gnext:disabled,button.gnew:disabled{box-shadow:none;filter:grayscale(.6)}
+#top>span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.half::after{max-width:92%;overflow:hidden;white-space:nowrap;font-size:22px}
 #chat{position:fixed;top:0;right:0;bottom:0;width:min(300px,82vw);background:#1c130d;border-left:2px solid #c9a227;display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px;z-index:40}#chh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #chat.on{display:flex}#msgs{overflow:auto;flex:1;min-height:90px}#msgs p{margin:3px 0}#msgs i{opacity:.6}
 #cin{display:flex;gap:6px;margin-top:6px}#cin input{flex:1}
-#set,#sc,#vl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}#set.on,#sc.on,#vl.on{display:flex}
-#set .card,#sc .card,#vl .card{background:#16305c;border-radius:12px;padding:16px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
+#set,#sc,#vl,#rl{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}#set.on,#sc.on,#vl.on,#rl.on{display:flex}
+#set .card,#sc .card,#vl .card,#rl .card{background:#16305c;border-radius:12px;padding:16px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
 #set label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--r);color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:60;max-width:90vw}
 </style></head><body>
 <div id="splash"><div id="spbg"></div><div id="spbox"><img id="spimg" src="/splash.jpg" alt="Klik101 Okey Keyfi"><div id="spgo"></div><div id="spbar"><i></i></div></div></div>
 <div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
 <div id="app">
-<div id="top"><span id="info"></span><span><button id="mic">🎤 Mik: kapalı</button> <button id="spk">🔊 Ses: kapalı</button> <button id="vb">🎧</button> <button id="cb">💬</button> <button id="fs">⛶</button> <button id="gear">⚙</button></span></div>
+<div id="top"><span id="info"></span><span><button id="mic">🎤 Mik: kapalı</button> <button id="spk">🔊 Ses: kapalı</button> <button id="vb">🎧</button> <button id="eb">😀</button> <button id="cb">💬</button> <button id="fs">⛶</button> <button id="gear">⚙</button></span></div>
 <div id="hint">Daha rahat oynamak için telefonu yan çevir</div>
 <div id="felt">
 <div id="g2" class="pill"></div>
@@ -122,8 +158,10 @@ button:disabled{opacity:.35}input,select{font:inherit;padding:8px;border-radius:
 <div id="rackrow"><div id="lb"></div><div id="rack"></div><div id="rb"></div></div>
 </div>
 <div id="chat"><div id="chh"><b>Sohbet</b><button id="chx">✕</button></div><div id="msgs"></div><div id="cin"><input id="ct" maxlength="200" placeholder="Mesaj yaz"><button id="cs">Gönder</button></div></div>
-<div id="set"><div class="card" id="setc"></div></div>
-<div id="sc"><div class="card" id="scc"></div></div>
+<div id="set"><div class="card mcard" id="setc"></div></div>
+<div id="sc"><div class="card mcard" id="scc"></div></div>
+<div id="rl"><div class="card mcard" id="rlc"></div></div>
+<div id="emp"></div>
 <div id="vl"><div class="card"><b>Ses lobisi</b>
 <div class="vctl"><button id="vmic">🎤 Mikrofon</button><button id="vspk">🔊 Ses</button><button id="vref">↻ Sesi yenile</button></div>
 <div class="small">Mikrofon seviyen (konuşunca dolmalı):</div><div class="meter"><i id="vmeter"></i></div>
@@ -157,6 +195,7 @@ function connect(){
     if(m.t==='hello'){id=m.id;localStorage.oid=id}
     else if(m.t==='state'){const old=S;S=m;S.at=Date.now();feedback(old,S);render()}
     else if(m.t==='err')toast(m.msg)
+    else if(m.t==='emoji')showEmoji(m)
     else if(m.t==='kicked'){noRe=true;$('kick').style.display='flex'}
     else if(m.t==='chat'){addMsg(m);if(!$('chat').classList.contains('on')){unread++;$('cb').textContent='💬 '+unread}}
     else if(m.t==='chats'){$('msgs').innerHTML='';m.list.forEach(addMsg)}
@@ -310,17 +349,75 @@ function feedback(o,n){
   if(o&&l!==(o.log[o.log.length-1]||'')&&/ceza|ödül/.test(l))setTimeout(ding,150);
   if(o&&n.G&&n.G.over&&!(o.G&&o.G.over))showScore()}
 /* Skor tablosu */
+/* Takım adları, skor tablosu, istatistik, kurallar, emoji */
+const tn=i=>(S&&S.teams&&S.teams[i])||(i?'2. Takım':'1. Takım');
+const short=(t,n=10)=>t.length>n?t.slice(0,n-1)+'…':t;
+const fmtT=sec=>{sec=Math.max(0,sec|0);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+let scTab='skor',stSub='takim';
+function teamPanel(t){
+  const sa=t?[1,3]:[0,2],nm=i=>esc(S.seats[i]||'—');
+  const cols=S.hist.map(x=>({r:x.r,p:x.p}));if(S.G&&!S.G.over)cols.push({r:S.round,p:S.cur,live:1});
+  let cum=0;
+  const rows=cols.map(c=>{const a=c.p[sa[0]],b=c.p[sa[1]],el=a+b;cum+=el;
+    return `<tr class="${c.live?'live':''}"><td>${c.live?'<small class="nowl">ŞU ANKİ EL</small>':''}${c.r}</td><td class="${a<0?'neg':''}">${a}</td><td class="${b<0?'neg':''}">${b}</td><td>${el}</td><td><b>${cum}</b></td></tr>`}).join('');
+  return `<div class="tp t${t}"><div class="tph"><div>${esc(tn(t))}<br><small>${t?'yeşil / altın':'mavi / kırmızı'}</small></div><div class="tps">TAKIM SKORU: <b>${S.total[t]}</b></div></div>
+  <div class="tpl"><span>${nm(sa[0])}</span><span>${nm(sa[1])}</span></div>
+  <table><tr><th>EL</th><th>${nm(sa[0])}</th><th>${nm(sa[1])}</th><th>EL PUANI</th><th>TOPLAM</th></tr>${rows||'<tr><td colspan="5" class="dim">Henüz biten el yok</td></tr>'}</table></div>`}
+function statsBody(){
+  const st=S.stats||[],h=S.hist||[];
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const player=i=>{const x=st[i]||{},pts=h.map(r=>r.p[i]),tot=sum(pts)+(S.G&&!S.G.over&&S.cur?S.cur[i]:0);
+    return{name:S.seats[i]||'—',tot,wins:x.wins||0,opens:x.opens||0,best:x.bestOpen||0,pairs:x.pairOpens||0,bonus:x.bonus||0,pen:x.pen||0,penPts:x.penPts||0,adds:x.adds||0,okey:x.okey||0,to:x.timeouts||0,
+      min:pts.length?Math.min(...pts):'-',max:pts.length?Math.max(...pts):'-',avg:pts.length?Math.round(sum(pts)/pts.length):'-'}};
+  const team=t=>{const a=t?1:0,b=t?3:2,pa=player(a),pb=player(b),th=h.map(r=>r.p[a]+r.p[b]),f=k=>pa[k]+pb[k];
+    return{name:tn(t),tot:S.total[t],wins:f('wins'),opens:f('opens'),best:Math.max(pa.best,pb.best),pairs:f('pairs'),bonus:f('bonus'),pen:f('pen'),penPts:f('penPts'),adds:f('adds'),okey:f('okey'),to:f('to'),
+      min:th.length?Math.min(...th):'-',max:th.length?Math.max(...th):'-',avg:th.length?Math.round(sum(th)/th.length):'-'}};
+  const ents=stSub==='takim'?[team(0),team(1)]:[player(0),player(2),player(1),player(3)];
+  const rows=[['Toplam puan (düşük iyi)','tot'],['Eli bitirme','wins'],['Elini açma','opens'],['En yüksek açılış','best'],['Çiftten açma','pairs'],['Ödül (adet)','bonus'],['Ceza (adet)','pen'],['Ceza puanı','penPts'],['İşlenen taş','adds'],['Alınan okey / gösterge','okey'],['Süre aşımı','to'],['En iyi el puanı','min'],['En kötü el puanı','max'],['Ortalama el puanı','avg']];
+  return `<div class="tabs sub"><button data-sub="takim" class="${stSub==='takim'?'on':''}">Takım</button><button data-sub="oyuncu" class="${stSub==='oyuncu'?'on':''}">Oyuncu</button></div>
+  <div class="scw"><table class="stt"><tr><th></th>${ents.map(e=>`<th>${esc(e.name)}</th>`).join('')}</tr>${rows.map(([l,k])=>`<tr class="${k==='tot'?'emph':''}"><td class="nm">${l}</td>${ents.map(e=>`<td>${e[k]}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="small">İstatistikler bu maç (yeni oyun başlayana kadar) içindir. Oyuncu istatistikleri koltuğa göre tutulur.</div>`}
+function teamNameBody(){
+  const can=t=>S.isHost||(S.seat>=0&&S.seat%2===t);
+  const box=t=>`<div class="tp t${t}"><div class="tph"><div>${t?'2. takım':'1. takım'}<br><small>${esc(S.seats[t?1:0]||'—')} &amp; ${esc(S.seats[t?3:2]||'—')}</small></div></div>
+    <div class="tnb"><input id="tn${t}" maxlength="14" value="${esc(tn(t))}" ${can(t)?'':'disabled'}><button id="tsv${t}" ${can(t)?'':'disabled'}>Kaydet</button></div></div>`;
+  return `<div class="tpw">${box(0)}${box(1)}</div><div class="small">Takım adını o takımın oyuncuları (ve masa kurucusu) değiştirebilir. En çok 14 karakter.</div>`}
 function scoreHtml(){
-  const nm=i=>S.seats[i]||'—',order=[0,2,1,3];
-  const cols=S.hist.map(x=>({l:x.r+'. el',p:x.p}));
-  if(S.G&&!S.G.over)cols.push({l:S.round+'. el*',p:S.cur});
-  const sum=i=>cols.reduce((a,c)=>a+c.p[i],0);
-  const row=i=>`<tr class="tm${i%2}"><td class="nm">${nm(i)}</td><td><b>${sum(i)}</b></td>${cols.map(c=>`<td>${c.p[i]}</td>`).join('')}</tr>`;
-  const fin=S.done?`<div class="win">${S.total[0]===S.total[1]?'Berabere':S.total[0]<S.total[1]?nm(0)+' & '+nm(2)+' kazandı':nm(1)+' & '+nm(3)+' kazandı'}</div>`:'';
-  return `<b>Skor tablosu</b><div class="scw"><table><tr><th>Oyuncu</th><th>Toplam</th>${cols.map(c=>`<th>${c.l}</th>`).join('')}</tr>${order.map(row).join('')}</table></div>
-  <div class="tts"><div class="tt"><span>${nm(0)} + ${nm(2)}</span><b>${S.total[0]}</b></div><div class="tt"><span>${nm(1)} + ${nm(3)}</span><b>${S.total[1]}</b></div></div>
-  <div class="small">Takım toplamı (en düşük puan kazanır)${cols.some(c=>c.l.endsWith('*'))?' · * devam eden el':''}</div>${fin}<button id="scclose">Kapat</button>`}
+  const t0=S.total[0],t1=S.total[1],left=Math.max(0,S.max-S.round)+(S.G&&!S.G.over?1:0);
+  const el=(S.elapsed||0)+(S.done||!S.G?0:Math.floor((Date.now()-S.at)/1000));
+  const lead=t0===t1?'BERABERLİK!':`${esc(tn(t0<t1?0:1))} ${S.done?'KAZANDI':'ÖNDE'}`;
+  const body=scTab==='ist'?statsBody():scTab==='tak'?teamNameBody():`<div class="tpw">${teamPanel(0)}${teamPanel(1)}</div>`;
+  return `<div class="mh"><b>🏆 101 OKEY · TAKIM MAÇI SKOR TABLOSU</b><button class="mx" id="scx">✕</button></div>
+  <div class="chips"><span>EL: ${Math.min(S.round,S.max)} / ${S.max}</span><span>⏱ ${fmtT(el)}</span><span>${S.assist?'YARDIMLI':'YARDIMSIZ'}</span><span>düşük puan kazanır</span></div>
+  <div class="tabs"><button data-tab="skor" class="${scTab==='skor'?'on':''}">📊 Skor</button><button data-tab="ist" class="${scTab==='ist'?'on':''}">📈 İstatistik</button><button data-tab="tak" class="${scTab==='tak'?'on':''}">✏️ Takım adları</button></div>
+  <div class="mb">${body}</div>
+  <div class="mf"><span class="ft">${esc(short(tn(0),12))}: <b>${t0}</b></span><span class="dim">VS</span><span class="ft">${esc(short(tn(1),12))}: <b>${t1}</b></span>
+  <div class="vd"><b>${lead}</b><small>${S.done?'OYUN BİTTİ':'SON '+left+' EL KALDI'}</small></div><button id="shr">↗ Paylaş</button><button id="scclose">Kapat</button></div>`}
+function shareScore(){
+  const t=`Klik101 skor — ${tn(0)} (${S.seats[0]||'-'} & ${S.seats[2]||'-'}): ${S.total[0]} | ${tn(1)} (${S.seats[1]||'-'} & ${S.seats[3]||'-'}): ${S.total[1]} (düşük puan iyi)`;
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Skor kopyalandı'),()=>toast(t));else toast(t)}
 function showScore(){$('scc').innerHTML=scoreHtml();$('sc').classList.add('on')}
+function refreshSc(){const a=document.activeElement;if($('sc').classList.contains('on')&&!(a&&a.tagName==='INPUT'&&a.closest('#sc')))$('scc').innerHTML=scoreHtml()}
+function rulesHtml(){return `<div class="mh"><b>📖 Oyun kuralları</b><button class="mx" id="rlx">✕</button></div>
+<div class="mb rl">
+<h4>Genel</h4><ul><li>4 kişi, 2 takım: karşılıklı oturanlar eştir. Puanı <b>düşük</b> olan takım kazanır.</li><li>El sayısını masa kurucusu seçer (1–7). Oyunu yalnızca kurucu başlatır.</li><li>106 taş vardır. Gösterge taşının bir fazlası <b>okey</b>'dir (yüzü kapalı gösterilir, joker). Başlayan oyuncuya 22, diğerlerine 21 taş verilir.</li><li>Sıra: desteden ya da soldaki oyuncunun attığı taştan çek, sonra bir taş at.</li></ul>
+<h4>Perler</h4><ul><li><b>Seri:</b> aynı renk, ardışık, en az 3 taş (13'ten 1'e dönülmez). <b>Grup:</b> aynı sayı, farklı renk, 3–4 taş. Okey her yerde joker olur.</li></ul>
+<h4>El açma (katlamalı)</h4><ul><li>İlk açılışta toplam en az <b>101</b> olmalı. Bir takımdan biri <b>X</b> ile açarsa <b>karşı takım</b> en az <b>X+1</b> ile açar. Eş etkilenmez, o 101'den açabilir.</li><li><b>Çift açma:</b> en az 5 çift. Bir takım N çift açarsa karşı takım N+1 çift açmalı.</li><li>Açtıktan sonra elinde tek taş kalıyorsa (elden bitiş) 101 ya da 5 çift şartı aranmaz.</li><li><b>Ödüller:</b> açılış 141+ → −101, 165+ → −202. Çiftte 7 çift → −101, 9 çift → −202.</li></ul>
+<h4>İşleme</h4><ul><li>Açtıktan sonra masadaki perlere taş işleyebilirsin (taşı pere sürükle ya da seçip İŞLE). Çift açan bir pere bir turda en fazla 2 taş işler.</li><li>Normal açan, biri çiftten açınca turda en fazla 3 çift işleyebilir.</li></ul>
+<h4>Okey ve gösterge alma</h4><ul><li>Perdeki okey: renkli grupta 4 renk tamamlanınca, seride ara taşın yerine gerçek taşı koyarak alınır. <b>Rakipten alırsan</b> per sahibi takım <b>101 ceza</b> yer.</li><li>Çiftte okey: yanındaki taşın aynısını çifte koyarak alırsın (rakipten ise 101 ceza).</li><li>Gösterge ile aynı taş çiftte joker olur. Onu çiftten alırsan ceza yok.</li></ul>
+<h4>Cezalar</h4><ul><li><b>+101:</b> işlek taş atmak (masadaki bir pere işleyen taş), okey atmak (bitirmek hariç).</li><li>5'ten büyük taş attın ve rakip yerden alıp onunla açtı/işledi → atan takıma +101. Zaten elini açmış oyuncuya atılan taş için ceza yok.</li><li>Yerden taş aldıysan onu kullanmalısın (aç ya da işle), yoksa <b>Taşı geri bırak</b>.</li></ul>
+<h4>Bitiş ve puan</h4><ul><li>Eli bitirmek için son taşı <b>göstergenin üzerine</b> bırak. Bitiren −101 alır.</li><li>Diğerleri ellerindeki sayıyı yazar; açmamış oyuncu 202 yazar.</li><li>Çiftle ya da okey atarak bitirirsen rakiplerin elleri ×2. Kimse açmadan bitirirsen rakip takıma 800.</li><li>Çift açanın eli ×2 yazılır; elinde 99'dan fazla kalırsa sadece 101.</li><li>Deste biterse el biter, herkes kendi elini yazar.</li></ul>
+<h4>Süre ve düşenler</h4><ul><li>Yardımlı oyunda 45, yardımsız oyunda 90 sn. El açınca/işleyince +30 sn (en çok 60). Süre dolunca otomatik taş atılır.</li><li>Düşen ya da 135 sn hareketsiz kalan oyuncunun yerine bot geçer; geri dönünce yerine oturur. Kurucu oyuncu atabilir.</li></ul>
+<h4>Kontroller</h4><ul><li>Taşı sürükle, çift dokunarak at ya da atma kutusuna bırak. Perin bir taşına basılı tutarak per halinde taşı. Desteden/soldaki yığından ıstakaya sürükleyerek de taş alabilirsin.</li><li>😀 düğmesiyle emoji gönder, 💬 sohbet, 🎧 ses lobisi.</li></ul>
+</div><div class="mf"><button id="rlclose">Kapat</button></div>`}
+const EMO=['👏','❤️','😂','😭','👍','👎','😮','😡','🔥','🎉','🤔','😎'];
+$('emp').innerHTML=EMO.map(e=>`<button data-emo="${e}">${e}</button>`).join('');
+function showEmoji(m){
+  if(!S)return;const me=S.seat>=0?S.seat:0;
+  const el=m.seat>=0?[$('mp'),$('v1'),$('g2'),$('v3')][(m.seat-me+4)%4]:$('g2'),b=el.getBoundingClientRect();
+  const d=document.createElement('div');d.className='emo';d.innerHTML=`<span>${m.e}</span><small>${esc(m.name)}${m.seat<0?' (seyirci)':''}</small>`;
+  d.style.left=(b.left+b.width/2)+'px';d.style.top=(b.top+b.height/2)+'px';document.body.append(d);setTimeout(()=>d.remove(),2800)}
 const mineDiscard=()=>S&&S.G&&!S.G.over&&S.seat>=0&&S.G.turn===S.seat&&S.G.phase==='discard';
 const pileH=a=>a.slice(-3).map((t,k)=>`<span style="transform:translate(calc(-50% + ${k*3}px),calc(-50% - ${k*3}px))">${tile(t)}</span>`).join('');
 function setPile(el,arr,cls,take){el.className='pb'+(cls?' '+cls:'');if(take)el.dataset.take='1';else delete el.dataset.take;el.innerHTML=pileH(arr)}
@@ -331,7 +428,7 @@ function render(){
   const G=S.G,me=S.seat<0?0:S.seat,at=r=>(r+me)%4,lobby=!G||G.over,mine=G&&S.seat>=0&&G.turn===S.seat&&!G.over;
   const hand=G&&G.hand?G.hand:[],by=Object.fromEntries(hand.map(t=>[t.id,t]));
   sync(hand);sel=new Set([...sel].filter(i=>by[i]));
-  $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · A ${S.total[0]} – B ${S.total[1]} 📊`;
+  $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · ${short(tn(0))} ${S.total[0]} – ${short(tn(1))} ${S.total[1]} 📊`;$('hA').dataset.l=short(tn(0),14);$('hB').dataset.l=short(tn(1),14);
   const badge=i=>G?(G.openP&&G.openP[i]?G.openP[i]+' çift':G.sum[i]?String(G.sum[i]):''):'';
   const bx=(el,i)=>{const tn=G&&!G.over&&G.turn===i;el.innerHTML=`<b>${S.seats[i]||'boş'}</b>${G?`<span>${G.n[i]}${el.classList.contains('vb')?'':' taş'}</span>`:''}${badge(i)?`<em class="bd">${badge(i)}</em>`:''}${tn?`<em class="tm">${S.left}s</em>`:''}`;el.classList.toggle('turn',!!tn)};
   bx($('g2'),at(2));bx($('v3'),at(3));bx($('v1'),at(1));
@@ -348,11 +445,11 @@ function render(){
   const cd=G&&mine&&G.phase==='draw';
   $('side').innerHTML=G?`<div id="gs" class="${mineDiscard()&&hand.length===1?'pulse':''}">${tile(G.ind)}<br><small>gösterge</small></div><div class="dk ${cd?'pick':''}" ${cd?'data-draw="1"':''}>${G.deck}</div>`:'';
   $('lob').style.display=lobby?'flex':'none';
-  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b><br>`:''}${S.host?`Kurucu: ${S.host}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'yardımlı (45 sn)':'yardımsız (90 sn)'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${'AB'[i%2]}): ${S.seats[i]?S.seats[i]+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
+  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b><br>`:''}${S.host?`Kurucu: ${S.host}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'yardımlı (45 sn)':'yardımsız (90 sn)'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${esc(short(tn(i%2),12))}): ${S.seats[i]?S.seats[i]+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
   $('log').textContent=S.log[S.log.length-1]||'';
   const on=mine&&G.phase==='discard',play=G&&!G.over&&S.seat>=0;
   let c='';
-  if(lobby)c=(S.isHost?`<button data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>`:`<span class="me">Oyunu kurucu başlatır${S.host?' ('+esc(S.host)+')':''}</span>`)+(S.seat>=0?'<button data-stand="1">Kalk</button>':'');
+  if(lobby)c=(S.isHost?`<button class="${S.done?'gnew':G?'gnext':'gstart'}" data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>`:`<span class="me">Oyunu kurucu başlatır${S.host?' ('+esc(S.host)+')':''}</span>`)+(S.seat>=0?'<button data-stand="1">Kalk</button>':'');
   else if(S.seat>=0){
     c=`<div class="me ${mine?'turn':''}"><b>${S.seats[S.seat]}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(G.pend&&G.pend.seat===S.seat?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+(S.seats[G.turn]||'')}</div><button class="bt i" data-a="add" ${on&&sel.size===1?'':'disabled'}>İŞLE</button>${S.assist?`<button class="bt i" data-a="autoadd" ${on?'':'disabled'}>İŞLEKLERİ<br>İŞLE</button>`:''}${mine&&G.pend&&G.pend.seat===S.seat?'<button class="bt" style="background:#2fbf71" data-a="giveback">↩ Taşı geri bırak</button>':''}`;
     if(S.assist&&hand.length){const bl=blocks(by);c+=`<div class="cnt"><b>${bl.filter(b=>b.length>=3).reduce((a,b)=>a+gv(b),0)}</b><small>sayı${G.opened[S.seat]?'':' / '+S.need[S.seat%2]}</small></div><div class="cnt"><b>${bl.filter(samePair).length}</b><small>çift${G.opened[S.seat]?'':' / '+S.needP[S.seat%2]}</small></div>`}
@@ -364,20 +461,37 @@ function render(){
   $('rackrow').style.display=play?'flex':'none';
   const row=r=>`<div class="row">${slots.slice(r*COLS,r*COLS+COLS).map((x,k)=>`<div class="slot" data-slot="${r*COLS+k}">${x!=null&&by[x]?tile(by[x],(sel.has(x)?'sel':'')+(G.pend&&G.pend.id===x?' tk':'')+ikCls(by[x])):''}</div>`).join('')}</div>`;
   $('rack').innerHTML=row(0)+row(1);
-  settings();if($('sc').classList.contains('on'))$('scc').innerHTML=scoreHtml();
+  settings();refreshSc();
 }
 function settings(){
   if(!$('set').classList.contains('on'))return;
   const h=S.isHost,lob=!S.G||S.G.over;
-  $('setc').innerHTML=`<b>Ayarlar</b>
+  $('setc').innerHTML=`<div class="mh"><b>⚙ Ayarlar</b><button class="mx" id="sclose2">✕</button></div>
+  <div class="mb">
   <div class="swrow"><span class="${S.assist?'':'act'}">Yardımsız<br><small>90 sn</small></span><label class="sw"><input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}><span class="sl"></span></label><span class="${S.assist?'act':''}">Yardımlı<br><small>45 sn</small></span></div>
-  <div class="small">Yardımlı: seri/çift diz, işlekleri otomatik işle düğmeleri, per toplamı sayacı ve taş işaretleri açık (⚡ işlek taş, atarsan ceza; ↺ çiftten okey/gösterge alabilen taş), taş atma süresi 45 sn. Yardımsız: tamamen manuel, süre 90 sn. El açınca ya da taş işleyince +30 sn eklenir. Perleri birlikte taşımak için perin bir taşına basılı tut (ya da birkaç taşa dokunup birini sürükle). ${h?'Ayarı sen kurucu olarak değiştirebilirsin.':'Ayarı yalnızca masa kurucusu ('+(S.host||'-')+') değiştirebilir.'}</div>
+  <div class="small">${S.assist?'Yardımlı: otomatik diz/işle düğmeleri, sayaç ve taş işaretleri açık, süre 45 sn.':'Yardımsız: tamamen manuel, süre 90 sn.'} ${h?'Bu ayarı sen kurucu olarak değiştirebilirsin.':'Bu ayarı yalnızca masa kurucusu ('+esc(S.host||'-')+') değiştirebilir.'} Ayrıntılar için Kurallar bölümüne bak.</div>
   <label>El sayısı<select id="rn" ${h&&lob?'':'disabled'}>${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select></label>
   <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label>
-  ${h?`<div class="small">Oyuncular (kurucu atabilir):</div><div id="plist">${(S.people||[]).filter(p=>p.id!==S.id).map(p=>`<div class="vr"><span class="dot ${p.on?'on':''}"></span><div><b>${esc(p.name)}</b><small>${p.seat>=0?'masada':'seyirci'}${p.on?'':' · çevrimdışı'}</small></div><button class="warn" data-kick="${esc(p.id)}" style="margin-left:auto">At</button></div>`).join('')||'<div class="small">Başka kimse yok</div>'}</div>`:''}<button id="sbtn">Skor tablosu</button><button id="nbtn" class="warn">Yeni oyun (masayı sıfırla)</button><button id="sclose">Kapat</button>`}
+  <div class="mbtns"><button id="sbtn">📊 Skor tablosu</button><button id="stbtn">📈 İstatistik</button><button id="rlbtn">📖 Kurallar</button></div>
+  ${h?`<div class="small">Oyuncular (kurucu atabilir):</div><div id="plist">${(S.people||[]).filter(p=>p.id!==S.id).map(p=>`<div class="vr"><span class="dot ${p.on?'on':''}"></span><div><b>${esc(p.name)}</b><small>${p.seat>=0?'masada':'seyirci'}${p.on?'':' · çevrimdışı'}</small></div><button class="warn" data-kick="${esc(p.id)}" style="margin-left:auto">At</button></div>`).join('')||'<div class="small">Başka kimse yok</div>'}</div>`:''}
+  <button id="nbtn" class="warn">Yeni oyun (masayı sıfırla)</button>
+  </div><div class="mf"><button id="sclose">Kapat</button></div>`}
 const openMsg=(groups,pairs)=>{tx({t:'open',groups:groups.map(g=>g.map(x=>x.id)),pairs});sel.clear()};
 document.addEventListener('click',e=>{
   if(jd)return;
+  const X=e.target;
+  if(!X.closest('#emp')&&!X.closest('#eb'))$('emp').style.display='none';
+  if(X.closest('#eb')){const p=$('emp');p.style.display=p.style.display==='grid'?'none':'grid';return}
+  const em=X.closest('[data-emo]');if(em){tx({t:'emoji',e:em.dataset.emo});$('emp').style.display='none';return}
+  const tb=X.closest('[data-tab]');if(tb){scTab=tb.dataset.tab;$('scc').innerHTML=scoreHtml();return}
+  const sb=X.closest('[data-sub]');if(sb){stSub=sb.dataset.sub;$('scc').innerHTML=scoreHtml();return}
+  if(X.id==='scx'){$('sc').classList.remove('on');return}
+  if(X.id==='sclose2'){$('set').classList.remove('on');return}
+  if(X.id==='stbtn'){scTab='ist';$('set').classList.remove('on');showScore();return}
+  if(X.id==='rlbtn'){$('set').classList.remove('on');$('rlc').innerHTML=rulesHtml();$('rl').classList.add('on');return}
+  if(X.id==='rlclose'||X.id==='rlx'||X.id==='rl'){$('rl').classList.remove('on');return}
+  if(X.id==='shr'){shareScore();return}
+  if(X.id==='tsv0'||X.id==='tsv1'){const i=+X.id.slice(3);tx({t:'team',i,name:$('tn'+i).value});toast('Takım adı kaydedildi');return}
   if(e.target.id==='scclose'||e.target.id==='sc'){$('sc').classList.remove('on');return}
   if(e.target.id==='nbtn'){if(Date.now()-nArm<4000){tx({t:'reset'});nArm=0;$('set').classList.remove('on');toast('Masa sıfırlandı')}else{nArm=Date.now();toast('Masayı sıfırlamak için 4 sn içinde tekrar dokun')}return}
   if(e.target.id==='sbtn'){$('set').classList.remove('on');showScore();return}
@@ -462,7 +576,7 @@ setInterval(()=>{if(!S||!S.G||S.G.over)return;const r=Math.max(0,S.left-Math.flo
 $('kback').onclick=()=>location.reload();
 $('cb').onclick=toggleChat;$('chx').onclick=toggleChat;
 const sendChat=()=>{const v=$('ct').value.trim();if(v){tx({t:'chat',text:v});$('ct').value=''}};
-$('cs').onclick=sendChat;$('ct').onkeydown=e=>e.key==='Enter'&&sendChat();
+$('cs').onclick=sendChat;$('ct').onkeydown=e=>{if(e.key==='Enter')sendChat()};
 /* Sesli sohbet + ses lobisi: mikrofon ve ses ayrı, bağlantı ve konuşma durumu lobide */
 let st={mic:false,snd:false},joined=false,micStream=null,dummy=null,outTrack=null,pcs={},pst={},myLv=0,myAn=null,myBuf=null;
 const polite=pid=>!!S&&S.id>pid;
