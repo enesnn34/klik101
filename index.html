@@ -278,7 +278,14 @@ function swapAtC(t,m){
   const nm=m.map((y,j)=>j===k?t:y),nw=m.filter(x=>!isWc(x));if(!gv(nm))return -1;
   if(nw.every(x=>x.n===nw[0].n))return nm.length===4&&!nm.some(isWc)?k:-1;
   const ns=nw.map(x=>x.n);return t.n>Math.min(...ns)&&t.n<Math.max(...ns)?k:-1}
-const fitsMeldC=t=>S.G.melds.some(ms=>ms.some(d=>gv([...d.t,t])>0||swapAtC(t,d.t)>=0));
+function placeC(t,d){   /* sunucudaki place() ile aynı kural: okeyin yeri açılışta sabit */
+  if(d.k==='set')return gv([...d.t,t])>0||swapAtC(t,d.t)>=0;
+  const hi=Math.max(...d.pos),lo=Math.min(...d.pos);
+  if(isWc(t))return d.t.length<13&&(hi<13||lo>1);
+  const c=(d.t.find(x=>!isWc(x))||{}).c;if(t.c!==c)return false;
+  const i=d.pos.indexOf(t.n);if(i>=0)return isWc(d.t[i]);
+  return (t.n===hi+1&&t.n<=13)||(t.n===lo-1&&t.n>=1)}
+const fitsMeldC=t=>S.G.melds.some(ms=>ms.some(d=>placeC(t,d)));
 const pairSwapC=t=>S.G.pairs.some((ps,s)=>s!==S.seat&&ps.some(pr=>{const k=pr.findIndex(x=>isWc(x)||isGTc(x)),o=pr[1-k];
   return k>=0&&!isWc(o)&&!isGTc(o)&&!isWc(t)&&!isGTc(t)&&o.c===t.c&&o.n===t.n}));
 const ikCls=t=>!S.assist||!S.G||S.G.over||isWc(t)?'':fitsMeldC(t)?' ik':pairSwapC(t)?' ik2':'';
@@ -290,7 +297,7 @@ function autoPairs(h){
   h.filter(t=>isWc(t)||isGTc(t)).forEach(w=>{const x=left.shift();if(x)prs.push([w,x])});
   return prs}
 /* Istaka: 2 sıra x 15 slot; yan yana taşlar bir blok, boşluk bloğu ayırır */
-let wantSlot=null,nArm=0;
+let wantSlot=null,nArm=0,dealSeen=-1;
 function sync(hand){
   const ids=new Set(hand.map(t=>t.id));slots=slots.map(x=>x!=null&&ids.has(x)?x:null);
   const empty=slots.every(x=>x==null),have=new Set(slots.filter(x=>x!=null));
@@ -427,6 +434,7 @@ function render(){
   clearGhost();
   const G=S.G,me=S.seat<0?0:S.seat,at=r=>(r+me)%4,lobby=!G||G.over,mine=G&&S.seat>=0&&G.turn===S.seat&&!G.over;
   const hand=G&&G.hand?G.hand:[],by=Object.fromEntries(hand.map(t=>[t.id,t]));
+  if(!G)dealSeen=-1;else if(G.did!==dealSeen){dealSeen=G.did;slots=Array(N).fill(null);sel=new Set()}   /* her yeni elde ıstaka sıfırlanır, taşlar yeniden dizilir */
   sync(hand);sel=new Set([...sel].filter(i=>by[i]));
   $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · ${short(tn(0))} ${S.total[0]} – ${short(tn(1))} ${S.total[1]} 📊`;$('hA').dataset.l=short(tn(0),14);$('hB').dataset.l=short(tn(1),14);
   const badge=i=>G?(G.openP&&G.openP[i]?G.openP[i]+' çift':G.sum[i]?String(G.sum[i]):''):'';

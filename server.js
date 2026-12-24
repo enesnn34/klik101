@@ -18,6 +18,7 @@ const P=new Map(), seats=[null,null,null,null];
 const EXTRA=30000;let assist=true;
 const turnMs=()=>assist?45000:90000;
 let hist=[],pp=[0,0,0,0];
+let dealNo=0;
 const freshStats=()=>[0,1,2,3].map(()=>({wins:0,opens:0,pairOpens:0,bestOpen:0,bonus:0,pen:0,penPts:0,adds:0,okey:0,timeouts:0,special:0}));
 let stats=freshStats(),teamNames=['1. Takım','2. Takım'],gameT0=0,gameT1=0;
 const clean=(x,n)=>String(x||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,n);
@@ -29,15 +30,42 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const name=i=>P.get(seats[i]).name;
 const addp=(s,v)=>{pp[s]+=v;total[s%2]+=v};
 const pen=(s,why)=>{stats[s].pen++;stats[s].penPts+=PENALTY;addp(s,PENALTY);say(`${name(s)} takımına +${PENALTY} ceza (${why})`)};
-const swapAt=(t,m)=>{
-  if(isW(t))return -1;
-  const k=m.findIndex(isW);if(k<0)return -1;
-  const nm=m.map((y,j)=>j===k?t:y),nw=m.filter(x=>!isW(x));
-  if(!gval(nm))return -1;
-  if(nw.every(x=>x.n===nw[0].n))return nm.length===4&&!nm.some(isW)?k:-1; // grup: 4 renk tamamlanınca
-  const ns=nw.map(x=>x.n);return t.n>Math.min(...ns)&&t.n<Math.max(...ns)?k:-1; // seri: yalnızca ara taş
-};
-const fits=(t,m)=>gval([...m,t])>0||swapAt(t,m)>=0;
+/* Perler: okeyin temsil ettiği değer per açılırken sabitlenir (G.wv) */
+const kindOf=m=>{const nw=m.filter(t=>!isW(t));
+  if(m.some(t=>isW(t)&&G.wv[t.id]!=null))return 'run';
+  return (nw.length>1?nw.every(t=>t.n===nw[0].n):m.length<=4)?'set':'run'};
+function assignRun(m){
+  const wl=m.filter(t=>isW(t)&&G.wv[t.id]==null);if(!wl.length)return;
+  const L=m.length,nw=m.filter(t=>!isW(t));
+  let st=null;const k0=m.findIndex(t=>!isW(t));
+  if(k0>=0){
+    const s0=m[k0].n-k0;let ok=s0>=1&&s0+L-1<=13;
+    if(ok)m.forEach((t,i)=>{if(!isW(t)&&t.n!==s0+i)ok=false;if(isW(t)&&G.wv[t.id]!=null&&G.wv[t.id]!==s0+i)ok=false});
+    if(ok)st=s0}
+  if(st!=null){m.forEach((t,i)=>{if(isW(t)&&G.wv[t.id]==null)G.wv[t.id]=st+i});return}
+  const taken=new Set([...nw.map(t=>t.n),...m.filter(t=>isW(t)&&G.wv[t.id]!=null).map(t=>G.wv[t.id])]);
+  const ns=nw.map(t=>t.n),mn=Math.min(...ns),mx=Math.max(...ns);let best=-1,bs=1;
+  for(let a=Math.max(1,mx-L+1);a<=Math.min(mn,14-L);a++){const v=(2*a+L-1)*L/2;if(v>best){best=v;bs=a}}
+  const free=[];for(let v=bs;v<bs+L;v++)if(!taken.has(v))free.push(v);
+  wl.forEach((w,i)=>{G.wv[w.id]=free[i]})}
+const swapSet=(t,m)=>{
+  if(isW(t))return -1;const k=m.findIndex(isW);if(k<0)return -1;
+  const nm=m.map((y,j)=>j===k?t:y);
+  return gval(nm)&&nm.length===4&&!nm.some(isW)?k:-1}; // grup: 4 renk tamamlanınca
+function place(t,m,swapOk){
+  if(kindOf(m)==='set'){
+    if(swapOk){const k=swapSet(t,m);if(k>=0)return{swap:k}}
+    return gval([...m,t])>0?{add:1}:null}
+  assignRun(m);
+  const o=new Map();m.forEach(x=>o.set(isW(x)?G.wv[x.id]:x.n,x));
+  const c=(m.find(x=>!isW(x))||{}).c,vals=[...o.keys()],lo=Math.min(...vals),hi=Math.max(...vals);
+  if(isW(t)){if(m.length>=13)return null;if(hi<13)return{add:1,v:hi+1};if(lo>1)return{add:1,v:lo-1};return null}
+  if(t.c!==c)return null;
+  const cur=o.get(t.n);
+  if(cur)return swapOk&&isW(cur)?{swap:m.indexOf(cur)}:null;   // okeyin durduğu yerin taşı: okey alınır
+  if((t.n===hi+1&&t.n<=13)||(t.n===lo-1&&t.n>=1))return{add:1};
+  return null}
+const fits=(t,m)=>!!place(t,m,true);
 const allMelds=()=>G.melds.flatMap((ms,s)=>ms.map((m,i)=>[s,i]));
 const fixHost=()=>{const hs=seats.filter(x=>x&&!P.get(x).bot);
   if(!hs.length){seats.forEach((x,i)=>{if(x){P.delete(x);seats[i]=null}});host=null}else if(!hs.includes(host))host=hs[0]};
@@ -64,7 +92,7 @@ function start(){
   P.forEach(q=>{q.idleMs=0});
   const first=round++%4;if(round===1){gameT0=Date.now();gameT1=0;stats=freshStats()}
   const hands=[0,1,2,3].map(i=>d.splice(0,i===first?22:21));
-  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],openP:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+turnMs(),lastDraw:-1,pend:null,padd:[0,0,0,0],acnt:[{},{},{},{}],need:[OPEN,OPEN],needP:[5,5],botAt:Date.now()+1500};
+  G={hands,deck:d,ind,ok,turn:first,phase:'discard',piles:[[],[],[],[]],melds:[[],[],[],[]],pairs:[[],[],[],[]],cift:[0,0,0,0],openSum:[0,0,0,0],openP:[0,0,0,0],opened:[0,0,0,0],over:false,winner:-1,deadline:Date.now()+turnMs(),lastDraw:-1,pend:null,wv:{},did:++dealNo,padd:[0,0,0,0],acnt:[{},{},{},{}],need:[OPEN,OPEN],needP:[5,5],botAt:Date.now()+1500};
   say(`El ${round} başladı. İlk oyuncu: ${name(first)}`);
 }
 function endRound(w,okeyFin){
@@ -172,7 +200,7 @@ function botOpenAdd(me){
       if(usd&&(mustUse()===null||usd.some(t=>t.id===mustUse()))){
         const ids=usd.map(t=>t.id),v=gs.reduce((a,g)=>a+gval(g),0);
         G.hands[me]=h.filter(t=>!ids.includes(t.id));
-        G.melds[me].push(...gs);G.opened[me]=1;G.openSum[me]=v;G.need[1-me%2]=Math.max(G.need[1-me%2],v+1);bump();
+        G.melds[me].push(...gs);gs.forEach(g=>{if(kindOf(g)==='run')assignRun(g)});G.opened[me]=1;G.openSum[me]=v;G.need[1-me%2]=Math.max(G.need[1-me%2],v+1);bump();
         say(`${name(me)} elini açtı (${v})`);stats[me].opens++;stats[me].bestOpen=Math.max(stats[me].bestOpen,v);const bn=v>=B2?2:v>=B1?1:0;if(bn){stats[me].bonus+=bn;addp(me,-101*bn);say(`${name(me)} ${bn} ödül aldı (-${101*bn})`)}
         used(me,ids);did=true}
     }
@@ -190,7 +218,7 @@ function botOpenAdd(me){
 }
 function botWants(me,top){
   const h=G.hands[me];
-  if(G.opened[me])return h.length>1&&allMelds().some(([a,b])=>gval([...G.melds[a][b],top])>0);
+  if(G.opened[me])return h.length>1&&allMelds().some(([a,b])=>place(top,G.melds[a][b],false));
   const hy=[...h,top],part=bestPart(hy);
   return part.sum>=G.need[me%2]&&botFill(part.groups,hy).flat().includes(top)}
 function botMove(){
@@ -242,23 +270,22 @@ function tryAdd(me,t,tg,swap){
   for(const [a,b] of tg){
     const ml=G.melds[a]&&G.melds[a][b];if(!ml)continue;
     const key=a+','+b;if(G.cift[me]&&(G.acnt[me][key]||0)>=2)continue;
-    const k=swap?swapAt(t,ml):-1;
-    if(k>=0){const w=ml[k];ml[k]=t;h[h.indexOf(t)]=w;
+    const pl=place(t,ml,swap);if(!pl)continue;
+    if(pl.swap!=null){
+      const w=ml[pl.swap];ml[pl.swap]=t;h[h.indexOf(t)]=w;delete G.wv[w.id];
       if(a%2!==me%2)pen(a,'okeyi perden alındı');else say(`${name(me)} eşinin perindeki okeyi aldı`);
       G.acnt[me][key]=(G.acnt[me][key]||0)+1;stats[me].adds++;if(isW(w))stats[me].okey++;used(me,[t.id]);bump();return true}
-    if(h.length>1&&gval([...ml,t])>0){ml.push(h.splice(h.indexOf(t),1)[0]);G.acnt[me][key]=(G.acnt[me][key]||0)+1;stats[me].adds++;used(me,[t.id]);bump();return true}
-  }
+    if(h.length<=1)continue;
+    if(pl.v!=null)G.wv[t.id]=pl.v;
+    ml.push(h.splice(h.indexOf(t),1)[0]);G.acnt[me][key]=(G.acnt[me][key]||0)+1;stats[me].adds++;used(me,[t.id]);bump();return true}
   return false}
 function used(me,ids){if(G.pend&&G.pend.seat===me&&ids.includes(G.pend.id)){if(G.pend.pen)pen(G.pend.from,`5'ten büyük taş alınıp kullanıldı`);G.pend=null}}
 function describe(m){
-  const nw=m.filter(t=>!isW(t)),L=m.length;
-  if(nw.length>1?nw.every(t=>t.n===nw[0].n):L<=4){
-    const miss=[0,1,2,3].filter(c=>!nw.some(t=>t.c===c));let mi=0;
+  if(kindOf(m)==='set'){
+    const nw=m.filter(t=>!isW(t)),miss=[0,1,2,3].filter(c=>!nw.some(t=>t.c===c));let mi=0;
     return {k:'set',t:m,pos:m.map(t=>isW(t)?miss[mi++]:t.c)}}
-  const ns=nw.map(t=>t.n),mn=Math.min(...ns),mx=Math.max(...ns);let best=-1,bs=1;
-  for(let st=Math.max(1,mx-L+1);st<=Math.min(mn,14-L);st++){const v=(2*st+L-1)*L/2;if(v>best){best=v;bs=st}}
-  const free=[];for(let v=bs;v<bs+L;v++)if(!ns.includes(v))free.push(v);let fi=0;
-  return {k:'run',t:m,pos:m.map(t=>isW(t)?free[fi++]:t.n)}}
+  assignRun(m);
+  return {k:'run',t:m,pos:m.map(t=>isW(t)?G.wv[t.id]:t.n)}}
 function act(p,m){
   const me=p.seat;
   if(me>=0)p.idleMs=0;
@@ -326,7 +353,7 @@ function act(p,m){
     G.hands[me]=h.filter(t=>!ids.includes(t.id));
     const first=!G.opened[me];
     if(first){const o=1-me%2;if(m.pairs)G.needP[o]=Math.max(G.needP[o],gs.length+1);else G.need[o]=Math.max(G.need[o],osum+1)}
-    if(m.pairs){G.pairs[me].push(...gs);if(G.opened[me])G.padd[me]+=gs.length;else G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else G.melds[me].push(...gs);
+    if(m.pairs){G.pairs[me].push(...gs);if(G.opened[me])G.padd[me]+=gs.length;else G.cift[me]=1;if(first)bonus=gs.length>=9?2:gs.length>=7?1:0}else{G.melds[me].push(...gs);gs.forEach(g=>{if(kindOf(g)==='run')assignRun(g)})}
     G.opened[me]=1;if(first&&!m.pairs)G.openSum[me]=osum;if(first&&m.pairs)G.openP[me]=gs.length;bump();say(first?`${name(me)} ${m.pairs?'çiftten ':''}elini açtı (${m.pairs?gs.length+' çift':osum})`:`${name(me)} ${gs.length} çift işledi`);
     if(first){const sx=stats[me];sx.opens++;if(m.pairs)sx.pairOpens++;else sx.bestOpen=Math.max(sx.bestOpen,osum);sx.bonus+=bonus}
     if(first&&bonus){addp(me,-101*bonus);say(`${name(me)} ${bonus} ödül aldı (-${101*bonus})`)}
@@ -367,7 +394,7 @@ const err=(p,msg)=>send(p,{t:'err',msg});
 function view(p){
   return {t:'state',id:p.id,seat:p.seat,max:maxRounds,assist,left:G?Math.max(0,Math.round((G.deadline-Date.now())/1000)):0,host:host&&P.get(host).name,isHost:p.id===host,done,seats:seats.map(i=>i&&P.get(i).name),total,round,log,hist,cur:pp,teams:teamNames,stats,elapsed:gameT0?Math.round(((gameT1||Date.now())-gameT0)/1000):0,canReclaim:p.seat<0&&[...P.values()].some(x=>x.bot&&x.for===p.id),people:[...P.values()].filter(q=>!q.bot).map(q=>({id:q.id,name:q.name,seat:q.seat,on:!!q.ws,voice:!!q.voice,mic:!!q.mic,snd:!!q.snd})),need:G?G.need:[OPEN,OPEN],needP:G?G.needP:[5,5],bots:seats.map(i=>!!(i&&P.get(i).bot)),pen:PENALTY,
     G:G&&{n:G.hands.map(h=>h.length),hand:p.seat>=0?G.hands[p.seat]:null,ind:G.ind,ok:G.ok,turn:G.turn,phase:G.phase,
-      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,openP:G.openP,cift:G.cift,opened:G.opened,over:G.over,winner:G.winner}};
+      deck:G.deck.length,top:G.piles.map(a=>a[a.length-1]||null),piles:G.piles.map(a=>a.slice(-6)),melds:G.melds.map(ms=>ms.map(describe)),pend:G.pend?{seat:G.pend.seat,id:G.pend.id}:null,pairs:G.pairs,sum:G.openSum,openP:G.openP,cift:G.cift,did:G.did,opened:G.opened,over:G.over,winner:G.winner}};
 }
 const push=()=>P.forEach(p=>send(p,view(p)));
 wss.on('connection',ws=>{
