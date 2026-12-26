@@ -142,6 +142,35 @@ button.gstart:disabled,button.gnext:disabled,button.gnew:disabled{box-shadow:non
 #set .card,#sc .card,#vl .card,#rl .card{background:#16305c;border-radius:12px;padding:16px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
 #set label{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--r);color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:60;max-width:90vw}
+
+/* ===== Yerleşim v2 (kullanıcı tasarımı): lacivert/altın çerçeve, 2 geniş + 3 dar panel ===== */
+@media(orientation:landscape){:root{--sw:min(calc((100vw - 190px)/15),7.7vh,56px);--gw:calc(var(--sw)*2.6);--cd:clamp(34px,calc(var(--sw)*1.4),52px)}}
+@media(orientation:landscape) and (min-height:430px){:root{--sw:min(calc((100vw - 190px)/15),7.9vh,58px)}}
+@media(orientation:portrait){:root{--gw:calc(var(--sw)*2.2);--cd:clamp(30px,calc(var(--sw)*1.5),44px)}}
+#felt{background:radial-gradient(ellipse at 50% 38%,#17427f 0%,#102f5f 62%,#0b2247 100%);box-shadow:inset 0 0 0 2px #c9a227,inset 0 0 30px rgba(0,0,0,.45),0 0 0 2px #061633;border-radius:16px}
+#tbl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) repeat(3,minmax(0,.19fr));gap:4px;border:0;background:none;box-shadow:none;margin:0 0 2px;overflow:hidden}
+.half,.pcol{background:repeating-linear-gradient(0deg,rgba(140,185,255,.13) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,rgba(140,185,255,.13) 0 1px,transparent 1px 16px),#12356b;border:1px solid #c9a227;border-radius:4px;box-shadow:inset 0 0 12px rgba(0,0,0,.4)}
+.pcol{container-type:inline-size;min-width:0;min-height:0;overflow:auto;padding:3px;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.half{align-content:flex-start;padding:3px}
+.half .mg{--tw:calc(var(--sw)*.56*var(--k,1))}
+@supports (width:1cqw){.half .mg{--tw:calc(min(calc(var(--sw)*.56),calc((100cqw - 14px)/13))*var(--k,1))}}
+#gl,#gr{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:calc(var(--sw)*.14);padding:calc(var(--sw)*.14)}
+.gcol{display:flex;flex-direction:column;justify-content:space-between;align-items:center;flex:none;min-height:0;padding:calc(var(--sw)*.05) 0}
+.vb{flex:none;align-self:center;height:92%;width:calc(var(--sw)*.8);padding:5px 2px;justify-content:flex-start;gap:5px;font-size:calc(var(--sw)*.34)}
+.av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:calc(var(--sw)*.62);height:calc(var(--sw)*.62);border-radius:7px;background:#2a62b8;border:1px solid #c9a227;font:800 calc(var(--sw)*.34) system-ui,sans-serif;color:#fff;writing-mode:horizontal-tb;font-style:normal}
+.av.t1{background:#23895b}.av.bot{filter:saturate(.35)}#gl .av{transform:rotate(180deg)}
+.pill .av{width:calc(var(--sw)*.55);height:calc(var(--sw)*.55)}
+.pb{border:1px solid rgba(201,162,39,.65);background:rgba(8,26,58,.6)}
+#mp{flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 4px}
+.mpl,.mpc,.mpr{display:flex;align-items:center;gap:calc(var(--sw)*.16)}.mpc{flex:1;justify-content:center}
+.cnt{padding:0 calc(var(--sw)*.2)}.cnt b{font-size:calc(var(--sw)*.42)}
+.cbtn{flex:none;width:var(--cd);height:var(--cd);border-radius:50%;padding:0;border:2px solid #f5d97a;color:#fff;font-weight:800;font-size:clamp(8px,calc(var(--cd)*.2),11px);line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.35)}
+.cbtn.c{background:radial-gradient(#e8963a,#b8660f)}.cbtn.s{background:radial-gradient(#7cc443,#46851f)}.cbtn.i{background:radial-gradient(#3fd0e0,#1592a3)}.cbtn.g{background:radial-gradient(#3fdc9c,#16905f)}
+.cbtn:disabled{opacity:.38;box-shadow:none}
+.mpc .dk{width:calc(var(--sw)*.75);height:calc(var(--sw)*1.01);font-size:calc(var(--sw)*.4)}
+.mpc #gs{padding:0;display:flex}.mpc #gs .t{--tw:calc(var(--sw)*.75)}
+.hg{display:flex;flex-direction:column;background:rgba(255,255,255,.07);border-radius:8px;padding:6px 8px;font-size:12px;gap:2px}.hgl{display:flex;flex-direction:column;gap:6px}
+.mb>*{flex-shrink:0}
 </style></head><body>
 <div id="splash"><div id="spbg"></div><div id="spbox"><img id="spimg" src="/splash.jpg" alt="Klik101 Okey Keyfi"><div id="spgo"></div><div id="spbar"><i></i></div></div></div>
 <div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
@@ -150,9 +179,9 @@ button.gstart:disabled,button.gnext:disabled,button.gnew:disabled{box-shadow:non
 <div id="hint">Daha rahat oynamak için telefonu yan çevir</div>
 <div id="felt">
 <div id="g2" class="pill"></div>
-<div id="gl"><div class="pb" id="p2"></div><div class="vb" id="v3"></div><div class="pb" id="p3"></div></div>
-<div id="tbl"><div class="half" id="hA" data-l="A"></div><div class="half" id="hB" data-l="B"></div><div id="prs"></div><div id="side"></div><div id="lob"></div><div id="log"></div></div>
-<div id="gr"><div class="pb" id="p1"></div><div class="vb" id="v1"></div><div class="pb" id="drop"></div></div>
+<div id="gl"><div class="vb" id="v3"></div><div class="gcol"><div class="pb" id="p2"></div><div class="pb" id="p3"></div></div></div>
+<div id="tbl"><div class="half" id="hA" data-l="A"></div><div class="half" id="hB" data-l="B"></div><div class="pcol" id="pc0"></div><div class="pcol" id="pc1"></div><div class="pcol" id="pc2"></div><div id="lob"></div><div id="log"></div></div>
+<div id="gr"><div class="gcol"><div class="pb" id="p1"></div><div class="pb" id="drop"></div></div><div class="vb" id="v1"></div></div>
 <div id="mp"></div>
 </div>
 <div id="rackrow"><div id="lb"></div><div id="rack"></div><div id="rb"></div></div>
@@ -370,20 +399,38 @@ function teamPanel(t){
   return `<div class="tp t${t}"><div class="tph"><div>${esc(tn(t))}<br><small>${t?'yeşil / altın':'mavi / kırmızı'}</small></div><div class="tps">TAKIM SKORU: <b>${S.total[t]}</b></div></div>
   <div class="tpl"><span>${nm(sa[0])}</span><span>${nm(sa[1])}</span></div>
   <table><tr><th>EL</th><th>${nm(sa[0])}</th><th>${nm(sa[1])}</th><th>EL PUANI</th><th>TOPLAM</th></tr>${rows||'<tr><td colspan="5" class="dim">Henüz biten el yok</td></tr>'}</table></div>`}
-function statsBody(){
+function loadHist(){try{return JSON.parse(localStorage.okeyHist||'[]')}catch(e){return[]}}
+function saveGame(){   /* biten oyunu bu cihaza kaydet (son 20) */
+  if(!S||!S.done||!S.gid||!S.G||!S.G.over||localStorage.okeyGid===String(S.gid))return;
   const st=S.stats||[],h=S.hist||[];
-  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const pl=[0,1,2,3].map(i=>{const x=st[i]||{};return{name:S.seats[i]||'—',team:i%2,pts:h.reduce((a,r)=>a+r.p[i],0),hands:h.length,bonus:x.bonus||0,pen:x.pen||0,wins:x.wins||0,noOpen:x.noOpen||0}});
+  let a=loadHist();a.unshift({id:S.gid,t:Date.now(),teams:[tn(0),tn(1)],total:[...S.total],el:S.elapsed||0,hands:h.length,pl});a=a.slice(0,20);
+  try{localStorage.okeyHist=JSON.stringify(a);localStorage.okeyGid=String(S.gid)}catch(e){}}
+function histBody(){
+  const g=loadHist();
+  if(!g.length)return `<div class="small">Henüz kayıtlı oyun yok. Biten her oyun bu cihaza kaydedilir (son 20 oyun).</div>`;
+  const agg={};
+  g.forEach(r=>{const w=r.total[0]===r.total[1]?-1:r.total[0]<r.total[1]?0:1;
+    r.pl.forEach(p=>{const a=agg[p.name]=agg[p.name]||{n:0,win:0,pts:0,hands:0,bonus:0,pen:0,wins:0,noOpen:0};
+      a.n++;if(p.team===w)a.win++;a.pts+=p.pts;a.hands+=p.hands;a.bonus+=p.bonus;a.pen+=p.pen;a.wins+=p.wins;a.noOpen+=p.noOpen})});
+  const rows=Object.entries(agg).sort((a,b)=>b[1].n-a[1].n).map(([n,a])=>`<tr><td class="nm">${esc(n)}</td><td>${a.n}</td><td>${a.win}</td><td>${a.hands?Math.round(a.pts/a.hands):'-'}</td><td>${a.bonus}</td><td>${a.pen}</td><td>${a.wins}</td><td>${a.noOpen}</td></tr>`).join('');
+  const list=g.map(r=>{const w=r.total[0]===r.total[1]?'Berabere':esc(r.teams[r.total[0]<r.total[1]?0:1])+' kazandı';
+    return `<div class="hg"><span>${new Date(r.t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span><b>${esc(short(r.teams[0],12))} ${r.total[0]} – ${r.total[1]} ${esc(short(r.teams[1],12))}</b><span>${w} · ${r.hands} el · ${fmtT(r.el)}</span></div>`}).join('');
+  return `<div class="small">Son ${g.length} oyun (bu cihazda saklanır). Oyuncu bazlı toplam:</div>
+  <div class="scw"><table class="stt"><tr><th>Oyuncu</th><th>Oyun</th><th>Galibiyet</th><th>Ort. el</th><th>Ödül</th><th>Ceza</th><th>Bitirme</th><th>Açmama</th></tr>${rows}</table></div>
+  <div class="small">Oyunlar:</div><div class="hgl">${list}</div><button id="hclr">Geçmişi temizle</button>`}
+function statsBody(){
+  const st=S.stats||[],h=S.hist||[],sum=a=>a.reduce((x,y)=>x+y,0);
+  const sub=`<div class="tabs sub"><button data-sub="takim" class="${stSub==='takim'?'on':''}">Takım</button><button data-sub="oyuncu" class="${stSub==='oyuncu'?'on':''}">Oyuncu</button><button data-sub="gecmis" class="${stSub==='gecmis'?'on':''}">Son 20 oyun</button></div>`;
+  if(stSub==='gecmis')return sub+histBody();
   const player=i=>{const x=st[i]||{},pts=h.map(r=>r.p[i]),tot=sum(pts)+(S.G&&!S.G.over&&S.cur?S.cur[i]:0);
-    return{name:S.seats[i]||'—',tot,wins:x.wins||0,opens:x.opens||0,best:x.bestOpen||0,pairs:x.pairOpens||0,bonus:x.bonus||0,pen:x.pen||0,penPts:x.penPts||0,adds:x.adds||0,okey:x.okey||0,to:x.timeouts||0,
-      min:pts.length?Math.min(...pts):'-',max:pts.length?Math.max(...pts):'-',avg:pts.length?Math.round(sum(pts)/pts.length):'-'}};
-  const team=t=>{const a=t?1:0,b=t?3:2,pa=player(a),pb=player(b),th=h.map(r=>r.p[a]+r.p[b]),f=k=>pa[k]+pb[k];
-    return{name:tn(t),tot:S.total[t],wins:f('wins'),opens:f('opens'),best:Math.max(pa.best,pb.best),pairs:f('pairs'),bonus:f('bonus'),pen:f('pen'),penPts:f('penPts'),adds:f('adds'),okey:f('okey'),to:f('to'),
-      min:th.length?Math.min(...th):'-',max:th.length?Math.max(...th):'-',avg:th.length?Math.round(sum(th)/th.length):'-'}};
+    return{name:S.seats[i]||'—',tot,avg:pts.length?Math.round(sum(pts)/pts.length):'-',bonus:x.bonus||0,pen:x.pen||0,wins:x.wins||0,noOpen:x.noOpen||0}};
+  const team=t=>{const a=t?1:0,b=t?3:2,pa=player(a),pb=player(b),th=h.map(r=>r.p[a]+r.p[b]);
+    return{name:tn(t),tot:S.total[t],avg:th.length?Math.round(sum(th)/th.length):'-',bonus:pa.bonus+pb.bonus,pen:pa.pen+pb.pen,wins:pa.wins+pb.wins,noOpen:pa.noOpen+pb.noOpen}};
   const ents=stSub==='takim'?[team(0),team(1)]:[player(0),player(2),player(1),player(3)];
-  const rows=[['Toplam puan (düşük iyi)','tot'],['Eli bitirme','wins'],['Elini açma','opens'],['En yüksek açılış','best'],['Çiftten açma','pairs'],['Ödül (adet)','bonus'],['Ceza (adet)','pen'],['Ceza puanı','penPts'],['İşlenen taş','adds'],['Alınan okey / gösterge','okey'],['Süre aşımı','to'],['En iyi el puanı','min'],['En kötü el puanı','max'],['Ortalama el puanı','avg']];
-  return `<div class="tabs sub"><button data-sub="takim" class="${stSub==='takim'?'on':''}">Takım</button><button data-sub="oyuncu" class="${stSub==='oyuncu'?'on':''}">Oyuncu</button></div>
-  <div class="scw"><table class="stt"><tr><th></th>${ents.map(e=>`<th>${esc(e.name)}</th>`).join('')}</tr>${rows.map(([l,k])=>`<tr class="${k==='tot'?'emph':''}"><td class="nm">${l}</td>${ents.map(e=>`<td>${e[k]}</td>`).join('')}</tr>`).join('')}</table></div>
-  <div class="small">İstatistikler bu maç (yeni oyun başlayana kadar) içindir. Oyuncu istatistikleri koltuğa göre tutulur.</div>`}
+  const rows=[['Yediği sayı (düşük iyi)','tot'],['Ortalama el puanı','avg'],['Ödül (adet)','bonus'],['Ceza (adet)','pen'],['Bitirme','wins'],['Açmama (el)','noOpen']];
+  return sub+`<div class="scw"><table class="stt"><tr><th></th>${ents.map(e=>`<th>${esc(e.name)}</th>`).join('')}</tr>${rows.map(([l,k])=>`<tr class="${k==='tot'?'emph':''}"><td class="nm">${l}</td>${ents.map(e=>`<td>${e[k]}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="small">Bu maçın istatistikleri (yeni oyun başlayana kadar). "Açmama": elini hiç açamadığı el sayısı.</div>`}
 function teamNameBody(){
   const can=t=>S.isHost||(S.seat>=0&&S.seat%2===t);
   const box=t=>`<div class="tp t${t}"><div class="tph"><div>${t?'2. takım':'1. takım'}<br><small>${esc(S.seats[t?1:0]||'—')} &amp; ${esc(S.seats[t?3:2]||'—')}</small></div></div>
@@ -430,6 +477,14 @@ const pileH=a=>a.slice(-3).map((t,k)=>`<span style="transform:translate(calc(-50
 function setPile(el,arr,cls,take){el.className='pb'+(cls?' '+cls:'');if(take)el.dataset.take='1';else delete el.dataset.take;el.innerHTML=pileH(arr)}
 function clearGhost(){document.querySelectorAll('.ghost').forEach(g=>{if(!drag||drag.g!==g)g.remove()})}
 function hov(e){document.querySelectorAll('.slot.hov').forEach(x=>x.classList.remove('hov'));const el=document.elementFromPoint(e.clientX,e.clientY),sl=el&&el.closest('[data-slot]');if(sl)sl.classList.add('hov')}
+/* Masa yerleşimi: 2 geniş per paneli + 3 dar çift sütunu, alt şeritte yuvarlak düğmeler */
+function pairCap(){
+  const W=$('pc0').clientWidth,H=$('tbl').clientHeight;if(!W||!H)return 8;
+  const sl=document.querySelector('#rack .slot'),sw=(sl&&sl.clientWidth)||30;
+  const tw=Math.min((W-10)/2,sw*.55),ph=tw*1.35+7;return Math.max(3,Math.floor((H-8)/ph))}
+function fitPanels(){   /* tüm oyuncular açsa bile taşlar panel içinde kalsın: gerekirse küçült */
+  ['hA','hB'].forEach(id=>{const el=$(id);el.style.setProperty('--k',1);let k=1;
+    while(el.scrollHeight>el.clientHeight+1&&k>.45){k*=.93;el.style.setProperty('--k',k.toFixed(3))}})}
 function render(){
   clearGhost();
   const G=S.G,me=S.seat<0?0:S.seat,at=r=>(r+me)%4,lobby=!G||G.over,mine=G&&S.seat>=0&&G.turn===S.seat&&!G.over;
@@ -438,7 +493,8 @@ function render(){
   sync(hand);sel=new Set([...sel].filter(i=>by[i]));
   $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · ${short(tn(0))} ${S.total[0]} – ${short(tn(1))} ${S.total[1]} 📊`;$('hA').dataset.l=short(tn(0),14);$('hB').dataset.l=short(tn(1),14);
   const badge=i=>G?(G.openP&&G.openP[i]?G.openP[i]+' çift':G.sum[i]?String(G.sum[i]):''):'';
-  const bx=(el,i)=>{const tn=G&&!G.over&&G.turn===i;el.innerHTML=`<b>${S.seats[i]||'boş'}</b>${G?`<span>${G.n[i]}${el.classList.contains('vb')?'':' taş'}</span>`:''}${badge(i)?`<em class="bd">${badge(i)}</em>`:''}${tn?`<em class="tm">${S.left}s</em>`:''}`;el.classList.toggle('turn',!!tn)};
+  const av=i=>`<i class="av t${i%2}${S.bots&&S.bots[i]?' bot':''}">${esc((S.seats[i]||'?').slice(0,1).toUpperCase())}</i>`;
+  const bx=(el,i)=>{const tn=G&&!G.over&&G.turn===i;el.innerHTML=av(i)+`<b>${esc(S.seats[i]||'boş')}</b>${G?`<span>${G.n[i]}${el.classList.contains('vb')?'':' taş'}</span>`:''}${badge(i)?`<em class="bd">${badge(i)}</em>`:''}${tn?`<em class="tm">${S.left}s</em>`:''}`;el.classList.toggle('turn',!!tn)};
   bx($('g2'),at(2));bx($('v3'),at(3));bx($('v1'),at(1));
   const lp=G&&mine&&G.phase==='draw'&&G.top[at(3)];
   setPile($('p2'),G?G.piles[at(2)]:[],'');setPile($('p1'),G?G.piles[at(1)]:[],'');setPile($('p3'),G?G.piles[at(3)]:[],lp?'pick':'',lp);
@@ -449,28 +505,36 @@ function render(){
     return `<div class="mg" data-meld="${s},${i}">${r}</div>`};
   const mg=s=>G.melds[s].map((d,i)=>strip(s,i,d)).join('');
   $('hA').innerHTML=G?mg(0)+mg(2):'';$('hB').innerHTML=G?mg(1)+mg(3):'';
-  $('prs').innerHTML=G?[0,1,2,3].map(s=>G.pairs[s].map((g,i)=>`<div class="pr" data-pair="${s},${i}">${g.map(x=>tile(x)).join('')}</div>`).join('')).join(''):'';
+  const pairsAll=G?[0,1,2,3].flatMap(s=>G.pairs[s].map((g,i)=>({s,i,g}))):[],cap=pairCap();
+  const putPairs=c=>[0,1,2].forEach(k=>{$('pc'+k).innerHTML=pairsAll.slice(k*c,k===2?undefined:(k+1)*c).map(x=>`<div class="pr" data-pair="${x.s},${x.i}">${x.g.map(y=>tile(y)).join('')}</div>`).join('')});
+  putPairs(cap);
   const cd=G&&mine&&G.phase==='draw';
-  $('side').innerHTML=G?`<div id="gs" class="${mineDiscard()&&hand.length===1?'pulse':''}">${tile(G.ind)}<br><small>gösterge</small></div><div class="dk ${cd?'pick':''}" ${cd?'data-draw="1"':''}>${G.deck}</div>`:'';
   $('lob').style.display=lobby?'flex':'none';
-  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':S.total[0]<S.total[1]?'A takımı kazandı':'B takımı kazandı'}</b><br>`:''}${S.host?`Kurucu: ${S.host}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'yardımlı (45 sn)':'yardımsız (90 sn)'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${esc(short(tn(i%2),12))}): ${S.seats[i]?S.seats[i]+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
+  if(lobby)$('lob').innerHTML=`<div>${S.done&&G?`<b>Oyun bitti: ${S.total[0]===S.total[1]?'berabere':esc(tn(S.total[0]<S.total[1]?0:1))+' kazandı'}</b><br>`:''}${S.host?`Kurucu: ${esc(S.host)}<br>`:'Masaya ilk oturan kurucu olur.<br>'}${S.max} el · ${S.assist?'yardımlı (45 sn)':'yardımsız (90 sn)'} · ⚙ ayarlar<br>${[0,1,2,3].map(r=>{const i=at(r);return `${['Alt','Sağ','Üst','Sol'][r]} (${esc(short(tn(i%2),12))}): ${S.seats[i]?esc(S.seats[i])+(S.bots[i]&&S.seat>=0?` <button data-unbot="${i}">çıkar</button>`:''):`<button data-sit="${i}">Otur</button> ${S.seat>=0?`<button data-bot="${i}">+ Bot</button>`:''}`}`}).join('<br>')}</div>`;
   $('log').textContent=S.log[S.log.length-1]||'';
-  const on=mine&&G.phase==='discard',play=G&&!G.over&&S.seat>=0;
-  let c='';
-  if(lobby)c=(S.isHost?`<button class="${S.done?'gnew':G?'gnext':'gstart'}" data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>`:`<span class="me">Oyunu kurucu başlatır${S.host?' ('+esc(S.host)+')':''}</span>`)+(S.seat>=0?'<button data-stand="1">Kalk</button>':'');
+  const on=mine&&G.phase==='discard',play=G&&!G.over&&S.seat>=0,pend=mine&&G.pend&&G.pend.seat===S.seat;
+  const cb=(cls,a,txt,dis,title)=>`<button class="cbtn ${cls}" data-a="${a}" ${dis?'disabled':''} title="${title}">${txt}</button>`;
+  const cards=G?`<div id="gs" class="${mineDiscard()&&hand.length===1?'pulse':''}" title="Gösterge">${tile(G.ind)}</div><div class="dk ${cd?'pick':''}" ${cd?'data-draw="1"':''} title="Destede kalan taş">${G.deck}</div>`:'';
+  let L='',C='',R='';
+  if(lobby)C=(S.isHost?`<button class="${S.done?'gnew':G?'gnext':'gstart'}" data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>`:`<span class="me">Oyunu kurucu başlatır${S.host?' ('+esc(S.host)+')':''}</span>`)+(S.seat>=0?'<button data-stand="1">Kalk</button>':'');
   else if(S.seat>=0){
-    c=`<div class="me ${mine?'turn':''}"><b>${S.seats[S.seat]}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(G.pend&&G.pend.seat===S.seat?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+(S.seats[G.turn]||'')}</div><button class="bt i" data-a="add" ${on&&sel.size===1?'':'disabled'}>İŞLE</button>${S.assist?`<button class="bt i" data-a="autoadd" ${on?'':'disabled'}>İŞLEKLERİ<br>İŞLE</button>`:''}${mine&&G.pend&&G.pend.seat===S.seat?'<button class="bt" style="background:#2fbf71" data-a="giveback">↩ Taşı geri bırak</button>':''}`;
-    if(S.assist&&hand.length){const bl=blocks(by);c+=`<div class="cnt"><b>${bl.filter(b=>b.length>=3).reduce((a,b)=>a+gv(b),0)}</b><small>sayı${G.opened[S.seat]?'':' / '+S.need[S.seat%2]}</small></div><div class="cnt"><b>${bl.filter(samePair).length}</b><small>çift${G.opened[S.seat]?'':' / '+S.needP[S.seat%2]}</small></div>`}
-  if(G.opened[S.seat]&&hand.length){const b=hand.reduce((a,t)=>a+t.n,0),cf=G.cift&&G.cift[S.seat],rem=cf?(b>99?101:b*2):b;c+=`<div class="cnt rem"><b>${rem}</b><small>kalan${cf?' (çift x2)':''}</small></div>`}
-  }else c=(S.canReclaim?'<button class="bt" style="background:#2fbf71" data-a="reclaim">↩ Yerime dön</button> ':'')+'Seyirci modundasın';
-  $('mp').innerHTML=c;
-  $('lb').innerHTML=play?`<button class="sd o" data-a="pairopen" ${on?'':'disabled'}>ÇİFT<br>AÇ</button>${S.assist?'<button class="sd" data-a="pairarr">ÇİFT<br>DİZ</button>':''}`:'';
-  $('rb').innerHTML=play?`<button class="sd g" data-a="seriopen" ${on?'':'disabled'}>SERİ<br>AÇ</button>${S.assist?'<button class="sd" data-a="seriarr">SERİ<br>DİZ</button>':''}`:'';
+    C=cb('c','pairopen','ÇİFT<br>AÇ',!on,'Çiftten aç')+cb('s','seriopen','SERİ<br>AÇ',!on,'Perlerle aç')+cb('i','add','İŞLE',!(on&&sel.size===1),'Seçili taşı işle')
+      +(pend?cb('g','giveback','GERİ<br>AL',false,'Yerden aldığın taşı geri bırak'):S.assist?cb('g','autoadd','İŞLEK<br>İŞLE',!on,'İşlek taşları otomatik işle'):'')+cards;
+    if(S.assist&&hand.length){const bl=blocks(by);L+=`<div class="cnt"><b>${bl.filter(b=>b.length>=3).reduce((a,b)=>a+gv(b),0)}</b><small>sayı${G.opened[S.seat]?'':' / '+S.need[S.seat%2]}</small></div><div class="cnt"><b>${bl.filter(samePair).length}</b><small>çift${G.opened[S.seat]?'':' / '+S.needP[S.seat%2]}</small></div>`}
+    if(G.opened[S.seat]&&hand.length){const b=hand.reduce((a,t)=>a+t.n,0),cf=G.cift&&G.cift[S.seat],rem=cf?(b>99?101:b*2):b;L+=`<div class="cnt rem"><b>${rem}</b><small>kalan${cf?' (çift x2)':''}</small></div>`}
+    R=`<div class="me ${mine?'turn':''}"><b>${esc(S.seats[S.seat])}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(pend?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+esc(S.seats[G.turn]||'')}</div>`;
+  }else C=(S.canReclaim?'<button class="bt" style="background:#2fbf71" data-a="reclaim">↩ Yerime dön</button> ':'')+'Seyirci modundasın '+cards;
+  $('mp').innerHTML=`<div class="mpl">${L}</div><div class="mpc">${C}</div><div class="mpr">${R}</div>`;
+  $('lb').innerHTML=play&&S.assist?'<button class="sd" data-a="pairarr">ÇİFT<br>DİZ</button>':'';
+  $('rb').innerHTML=play&&S.assist?'<button class="sd" data-a="seriarr">SERİ<br>DİZ</button>':'';
   $('rackrow').style.display=play?'flex':'none';
   const row=r=>`<div class="row">${slots.slice(r*COLS,r*COLS+COLS).map((x,k)=>`<div class="slot" data-slot="${r*COLS+k}">${x!=null&&by[x]?tile(by[x],(sel.has(x)?'sel':'')+(G.pend&&G.pend.id===x?' tk':'')+ikCls(by[x])):''}</div>`).join('')}</div>`;
   $('rack').innerHTML=row(0)+row(1);
-  settings();refreshSc();
+  settings();refreshSc();saveGame();
+  {const c2=pairCap();if(c2!==cap)putPairs(c2)}   /* ilk çizimde ölçü yoksa kapasiteyi yeniden hesapla */
+  fitPanels();
 }
+
 function settings(){
   if(!$('set').classList.contains('on'))return;
   const h=S.isHost,lob=!S.G||S.G.over;
@@ -493,6 +557,7 @@ document.addEventListener('click',e=>{
   const em=X.closest('[data-emo]');if(em){tx({t:'emoji',e:em.dataset.emo});$('emp').style.display='none';return}
   const tb=X.closest('[data-tab]');if(tb){scTab=tb.dataset.tab;$('scc').innerHTML=scoreHtml();return}
   const sb=X.closest('[data-sub]');if(sb){stSub=sb.dataset.sub;$('scc').innerHTML=scoreHtml();return}
+  if(X.id==='hclr'){localStorage.removeItem('okeyHist');localStorage.removeItem('okeyGid');$('scc').innerHTML=scoreHtml();return}
   if(X.id==='scx'){$('sc').classList.remove('on');return}
   if(X.id==='sclose2'){$('set').classList.remove('on');return}
   if(X.id==='stbtn'){scTab='ist';$('set').classList.remove('on');showScore();return}
@@ -582,6 +647,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag){clea
 setInterval(()=>{if(!S||!S.G||S.G.over)return;const r=Math.max(0,S.left-Math.floor((Date.now()-S.at)/1000));
   document.querySelectorAll('.tm').forEach(e=>{e.textContent=r+'s';e.classList.toggle('low',r<=10)})},500);
 $('kback').onclick=()=>location.reload();
+let rzT=0;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S)render()},150)});
 $('cb').onclick=toggleChat;$('chx').onclick=toggleChat;
 const sendChat=()=>{const v=$('ct').value.trim();if(v){tx({t:'chat',text:v});$('ct').value=''}};
 $('cs').onclick=sendChat;$('ct').onkeydown=e=>{if(e.key==='Enter')sendChat()};
