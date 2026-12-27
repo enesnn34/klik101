@@ -171,7 +171,18 @@ button.gstart:disabled,button.gnext:disabled,button.gnew:disabled{box-shadow:non
 .mpc #gs{padding:0;display:flex}.mpc #gs .t{--tw:calc(var(--sw)*.75)}
 .hg{display:flex;flex-direction:column;background:rgba(255,255,255,.07);border-radius:8px;padding:6px 8px;font-size:12px;gap:2px}.hgl{display:flex;flex-direction:column;gap:6px}
 .mb>*{flex-shrink:0}
-</style></head><body>
+
+/* Masa temaları (Android, iOS ve PC uyumlu) */
+body[data-theme="navy"]{--t-bg:radial-gradient(ellipse at 50% 38%,#17427f 0%,#102f5f 62%,#0b2247 100%);--t-border:#c9a227;--t-panel:#12356b;--t-grid:rgba(140,185,255,.13);--t-rack:linear-gradient(#b88443,#8b5c2c 52%,#633f1b);--t-pill:linear-gradient(#0e3556,#08203a)}
+body[data-theme="emerald"]{--t-bg:radial-gradient(ellipse at 50% 38%,#1a7746 0%,#0f522f 62%,#08351e 100%);--t-border:#d4af37;--t-panel:#0f4a2b;--t-grid:rgba(165,240,195,.12);--t-rack:linear-gradient(#9b6b3b,#6f4824 52%,#4d3117);--t-pill:linear-gradient(#0e4429,#072717)}
+body[data-theme="slate"]{--t-bg:radial-gradient(ellipse at 50% 38%,#2b3642 0%,#1d252e 62%,#131920 100%);--t-border:#8fa3b8;--t-panel:#1f2833;--t-grid:rgba(155,195,235,.12);--t-rack:linear-gradient(#a67649,#7a5330 52%,#54381f);--t-pill:linear-gradient(#24303d,#151c24)}
+body[data-theme="burgundy"]{--t-bg:radial-gradient(ellipse at 50% 38%,#6e1d2b 0%,#4d121d 62%,#310911 100%);--t-border:#c89d54;--t-panel:#49111c;--t-grid:rgba(245,190,195,.12);--t-rack:linear-gradient(#9c5a34,#6e3b20 52%,#4b2613);--t-pill:linear-gradient(#541320,#2e0810)}
+body[data-theme] #felt{background:var(--t-bg);box-shadow:inset 0 0 0 2px var(--t-border),inset 0 0 30px rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.55)}
+body[data-theme] .half,body[data-theme] .pcol{background:repeating-linear-gradient(0deg,var(--t-grid) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,var(--t-grid) 0 1px,transparent 1px 16px),var(--t-panel);border-color:var(--t-border)}
+body[data-theme] .pill,body[data-theme] .vb,body[data-theme] .me{background:var(--t-pill);border-color:var(--t-border)}
+body[data-theme] #rack{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 5px),var(--t-rack)}
+
+</style></head><body data-theme="navy">
 <div id="splash"><div id="spbg"></div><div id="spbox"><img id="spimg" src="/splash.jpg" alt="Klik101 Okey Keyfi"><div id="spgo"></div><div id="spbar"><i></i></div></div></div>
 <div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
 <div id="app">
@@ -543,6 +554,7 @@ function settings(){
   <div class="swrow"><span class="${S.assist?'':'act'}">Yardımsız<br><small>90 sn</small></span><label class="sw"><input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}><span class="sl"></span></label><span class="${S.assist?'act':''}">Yardımlı<br><small>45 sn</small></span></div>
   <div class="small">${S.assist?'Yardımlı: otomatik diz/işle düğmeleri, sayaç ve taş işaretleri açık, süre 45 sn.':'Yardımsız: tamamen manuel, süre 90 sn.'} ${h?'Bu ayarı sen kurucu olarak değiştirebilirsin.':'Bu ayarı yalnızca masa kurucusu ('+esc(S.host||'-')+') değiştirebilir.'} Ayrıntılar için Kurallar bölümüne bak.</div>
   <label>El sayısı<select id="rn" ${h&&lob?'':'disabled'}>${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Masa teması<select id="th"><option value="navy">Lacivert &amp; Altın</option><option value="emerald">Zümrüt &amp; Pirinç</option><option value="slate">Antrasit &amp; Metalik</option><option value="burgundy">Bordo &amp; Bronz</option></select></label>
   <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label>
   <div class="mbtns"><button id="sbtn">📊 Skor tablosu</button><button id="stbtn">📈 İstatistik</button><button id="rlbtn">📖 Kurallar</button></div>
   ${h?`<div class="small">Oyuncular (kurucu atabilir):</div><div id="plist">${(S.people||[]).filter(p=>p.id!==S.id).map(p=>`<div class="vr"><span class="dot ${p.on?'on':''}"></span><div><b>${esc(p.name)}</b><small>${p.seat>=0?'masada':'seyirci'}${p.on?'':' · çevrimdışı'}</small></div><button class="warn" data-kick="${esc(p.id)}" style="margin-left:auto">At</button></div>`).join('')||'<div class="small">Başka kimse yok</div>'}</div>`:''}
@@ -595,6 +607,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='rn')tx({t:'rounds',n:+e.target.value});
   if(e.target.id==='snd')localStorage.osnd=e.target.checked?'1':'0';
+  if(e.target.id==='th')applyTheme(e.target.value);
   if(e.target.id==='as')tx({t:'assist',on:e.target.checked})});
 /* Sürükle-bırak ve çift dokunma */
 document.addEventListener('pointerdown',e=>{
@@ -670,11 +683,11 @@ function swapTrack(t){Object.values(pcs).forEach(pc=>pc.getSenders().forEach(s=>
 $('spk').onclick=()=>{
   if(!st.snd){if(!joinVoice())return;st.snd=true}else st.snd=false;
   document.querySelectorAll('#audio audio').forEach(a=>{a.muted=!st.snd;if(st.snd)a.play().catch(()=>{})});
-  uiVoice();leaveIf()};
+  applyTheme(localStorage.otheme||'navy');uiVoice();leaveIf()};
 $('mic').onclick=async()=>{
   if(st.mic){
     st.mic=false;myAn=null;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
-    outTrack=dummy?dummy.stream.getAudioTracks()[0]:null;swapTrack(outTrack);uiVoice();leaveIf();return}
+    outTrack=dummy?dummy.stream.getAudioTracks()[0]:null;swapTrack(outTrack);applyTheme(localStorage.otheme||'navy');uiVoice();leaveIf();return}
   let ms;
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch{return toast('Mikrofon izni verilmedi')}
   if(!joinVoice()){ms.getTracks().forEach(t=>t.stop());return}
@@ -736,5 +749,5 @@ setInterval(()=>{
 $('vb').onclick=()=>{$('vl').classList.add('on');vlRender()};
 $('vl').addEventListener('click',e=>{if(e.target.id==='vl'||e.target.id==='vclose')$('vl').classList.remove('on');
   if(e.target.id==='vmic')$('mic').click();if(e.target.id==='vspk')$('spk').click();if(e.target.id==='vref')refreshVoice()});
-uiVoice();
+applyTheme(localStorage.otheme||'navy');uiVoice();
 </script></body></html>

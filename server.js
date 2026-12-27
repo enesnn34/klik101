@@ -3,12 +3,16 @@ const {WebSocketServer}=require('ws');
 const PENALTY=+process.env.PENALTY||101, OPEN=101,B1=+process.env.BONUS1||141,B2=+process.env.BONUS2||165, PORT=process.env.PORT||3000;
 const page=fs.readFileSync(__dirname+'/index.html');
 const splash=fs.readFileSync(__dirname+'/splash.jpg');
+const THEMES=['theme-0.jpg','theme-1.jpg','theme-2.jpg','theme-3.jpg'];
+const themeBufs=THEMES.map(fn=>{try{return fs.readFileSync(__dirname+'/'+fn)}catch{return null}});
+
 const manifest=JSON.stringify({name:'101 Masası',short_name:'101',start_url:'/',display:'fullscreen',orientation:'landscape',background_color:'#06281a',theme_color:'#0b2447',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]});
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#0d4a28"/><rect x="26" y="16" width="48" height="68" rx="8" fill="#f3ead7"/><text x="50" y="60" font-size="30" font-weight="800" text-anchor="middle" fill="#c8372d" font-family="Arial">101</text></svg>';
 const srv=http.createServer((q,r)=>{
   const u=q.url.split('?')[0];
   if(u==='/healthz'){r.writeHead(200,{'Content-Type':'text/plain','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});return r.end('ok')}
   if(u==='/splash.jpg'){r.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400'});return r.end(splash)}
+  if(u.startsWith('/themes/')){const idx=+u.replace('/themes/theme-','').replace('.jpg','');const buf=themeBufs[idx];if(buf){r.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=86400'});return r.end(buf)}r.writeHead(404);return r.end('not found')}
   if(q.url==='/manifest.json'){r.writeHead(200,{'Content-Type':'application/manifest+json'});return r.end(manifest)}
   if(q.url==='/icon.svg'){r.writeHead(200,{'Content-Type':'image/svg+xml'});return r.end(icon)}
   r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(page)});
