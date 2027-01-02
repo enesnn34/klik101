@@ -226,6 +226,10 @@ body{background:radial-gradient(ellipse at 50% 40%,#17427f 0%,#0f2d5c 70%,#0a1f4
 #vpop{position:absolute;left:56px;top:0;display:none;flex-direction:column;gap:6px;background:#16305c;border:2px solid #c9a227;border-radius:12px;padding:8px;white-space:nowrap}#vpop.on{display:flex}
 #vpop button{background:#2a4a7c;color:#fff;text-align:left}#vpop button.on{background:#2fbf71;color:#04210f}
 #emp{top:calc(12px + env(safe-area-inset-top));left:calc(66px + env(safe-area-inset-left));right:auto}
+
+.rnrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.seg{display:flex;gap:5px;flex:1;justify-content:flex-end}
+.seg button{flex:1;max-width:42px;padding:8px 0;background:#2a4a7c;color:#fff}.seg button.on{background:#f2b705;color:#2b1d14}.seg button:disabled{opacity:.4}
+#mpc.five{gap:16px}#stage #mpc.five .cbtn{width:72px;height:72px;font-size:16px}
 </style></head><body>
 <div id="splash"><div id="spbg"></div><div id="spbox"><img id="spimg" src="/splash.jpg" alt="Klik101 Okey Keyfi"><div id="spgo"></div><div id="spbar"><i></i></div></div></div>
 <div id="join"><h1>101 Masası</h1><div>Profil: adını yaz, bu cihazda hatırlanır.</div><input id="nm" maxlength="16" placeholder="Profil adın"><button id="go">Masaya gir</button></div>
@@ -522,7 +526,7 @@ function rulesHtml(){return `<div class="mh"><b>📖 Oyun kuralları</b><button 
 <h4>El açma (katlamalı)</h4><ul><li>İlk açılışta toplam en az <b>101</b> olmalı. Bir takımdan biri <b>X</b> ile açarsa <b>karşı takım</b> en az <b>X+1</b> ile açar. Eş etkilenmez, o 101'den açabilir.</li><li><b>Çift açma:</b> en az 5 çift. Bir takım N çift açarsa karşı takım N+1 çift açmalı.</li><li>Açtıktan sonra elinde tek taş kalıyorsa (elden bitiş) 101 ya da 5 çift şartı aranmaz.</li><li><b>Ödüller:</b> açılış 141+ → −101, 165+ → −202. Çiftte 7 çift → −101, 9 çift → −202.</li></ul>
 <h4>İşleme</h4><ul><li>Açtıktan sonra masadaki perlere taş işleyebilirsin (taşı pere sürükle ya da seçip İŞLE). Çift açan bir pere bir turda en fazla 2 taş işler.</li><li>Normal açan, biri çiftten açınca turda en fazla 3 çift işleyebilir.</li></ul>
 <h4>Okey ve gösterge alma</h4><ul><li>Perdeki okey: renkli grupta 4 renk tamamlanınca, seride ara taşın yerine gerçek taşı koyarak alınır. <b>Rakipten alırsan</b> per sahibi takım <b>101 ceza</b> yer.</li><li>Çiftte okey: yanındaki taşın aynısını çifte koyarak alırsın (rakipten ise 101 ceza).</li><li>Gösterge ile aynı taş çiftte joker olur. Onu çiftten alırsan ceza yok.</li></ul>
-<h4>Cezalar</h4><ul><li><b>+101:</b> işlek taş atmak (masadaki bir pere işleyen taş), okey atmak (bitirmek hariç).</li><li>5'ten büyük taş attın ve rakip yerden alıp onunla açtı/işledi → atan takıma +101. Zaten elini açmış oyuncuya atılan taş için ceza yok.</li><li>Yerden taş aldıysan onu kullanmalısın (aç ya da işle), yoksa <b>Taşı geri bırak</b>.</li></ul>
+<h4>Cezalar</h4><ul><li><b>+101:</b> işlek taş atmak (masadaki bir pere işleyen taş), okey atmak (bitirmek hariç).</li><li>5'ten büyük taş attın ve rakip yerden alıp onunla açtı/işledi → atan takıma +101. Zaten elini açmış oyuncuya atılan taş için ceza yok.</li><li>Yerden taş aldıysan onu kullanmalısın (aç ya da işle), yoksa <b>Taşı geri bırak</b>.</li><li><b>Çifte gidiyorum:</b> yerden taş aldıktan sonra elinde 5 çift olmasa da <b>ÇİFTE GİT</b>'i seçip devam edebilirsin (taşı kullanmak zorunda kalmazsın). El bitene kadar açamazsan, açmamış olarak yazılan <b>202 yerine 404</b> yersin. Takım arkadaşın eli bitirirse bu ceza işlemez.</li></ul>
 <h4>Bitiş ve puan</h4><ul><li>Eli bitirmek için son taşı <b>göstergenin üzerine</b> bırak. Bitiren −101 alır.</li><li>Diğerleri ellerindeki sayıyı yazar; açmamış oyuncu 202 yazar.</li><li>Çiftle ya da okey atarak bitirirsen rakiplerin elleri ×2. Kimse açmadan bitirirsen rakip takıma 800.</li><li>Çift açanın eli ×2 yazılır; elinde 99'dan fazla kalırsa sadece 101.</li><li>Deste biterse el biter, herkes kendi elini yazar.</li></ul>
 <h4>Süre ve düşenler</h4><ul><li>Yardımlı oyunda 45, yardımsız oyunda 90 sn. El açınca/işleyince +30 sn (en çok 60). Süre dolunca otomatik taş atılır.</li><li>Düşen ya da 135 sn hareketsiz kalan oyuncunun yerine bot geçer; geri dönünce yerine oturur. Kurucu oyuncu atabilir.</li></ul>
 <h4>Kontroller</h4><ul><li>Taşı sürükle, çift dokunarak at ya da atma kutusuna bırak. Perin bir taşına basılı tutarak per halinde taşı. Desteden/soldaki yığından ıstakaya sürükleyerek de taş alabilirsin.</li><li>😀 düğmesiyle emoji gönder, 💬 sohbet, 🎧 ses lobisi.</li></ul>
@@ -585,7 +589,7 @@ function render(){
   if(!G)dealSeen=-1;else if(G.did!==dealSeen){dealSeen=G.did;slots=Array(N).fill(null);sel=new Set()}   /* her yeni elde ıstaka sıfırlanır, taşlar yeniden dizilir */
   sync(hand);sel=new Set([...sel].filter(i=>by[i]));
   $('info').textContent=`El ${Math.min(S.round,S.max)}/${S.max} · ${S.total[0]} – ${S.total[1]}`;$('info').title=`${tn(0)} ${S.total[0]} – ${S.total[1]} ${tn(1)}`;$('hA').dataset.l=short(tn(0),14);$('hB').dataset.l=short(tn(1),14);
-  const badge=i=>G?(G.openP&&G.openP[i]?G.openP[i]+' çift':G.sum[i]?String(G.sum[i]):''):'';
+  const badge=i=>G?(G.openP&&G.openP[i]?G.openP[i]+' çift':G.sum[i]?String(G.sum[i]):(G.cg&&G.cg[i]&&!G.opened[i]?'çifte':'')):'';
   const av=i=>`<i class="av t${i%2}${S.bots&&S.bots[i]?' bot':''}">${esc((S.seats[i]||'?').slice(0,1).toUpperCase())}</i>`;
   const bx=(el,i)=>{const tn=G&&!G.over&&G.turn===i;el.innerHTML=av(i)+`<b>${esc(S.seats[i]||'boş')}</b>${G?`<span>${G.n[i]}${el.classList.contains('vb')?'':' taş'}</span>`:''}${badge(i)?`<em class="bd">${badge(i)}</em>`:''}${tn?`<em class="tm">${S.left}s</em>`:''}`;el.classList.toggle('turn',!!tn)};
   bx($('g2'),at(2));bx($('v3'),at(3));bx($('v1'),at(1));
@@ -612,12 +616,12 @@ function render(){
   if(lobby)C=(S.isHost?`<button class="${S.done?'gnew':G?'gnext':'gstart'}" data-start="1" ${S.seat>=0&&S.seats.every(Boolean)?'':'disabled'}>${S.done?'Yeni oyun':G?'Sonraki el':'Başlat'}</button>`:`<span class="me">Oyunu kurucu başlatır${S.host?' ('+esc(S.host)+')':''}</span>`)+(S.seat>=0?'<button data-stand="1">Kalk</button>':'');
   else if(S.seat>=0){
     C=cb('s','seriopen','SERİ<br>AÇ',!on,'Perlerle aç')+cb('c','pairopen','ÇİFT<br>AÇ',!on,'Çiftten aç')+cb('i','add','İŞLE',!(on&&sel.size===1),'Seçili taşı işle')
-      +(pend?cb('g','giveback','GERİ<br>AL',false,'Yerden aldığın taşı geri bırak'):S.assist?cb('g','autoadd','İŞLEK<br>İŞLE',!on,'İşlek taşları otomatik işle'):'')+cards;
+      +(pend?cb('g','giveback','GERİ<br>AL',false,'Yerden aldığın taşı geri bırak')+cb('g','cgit','ÇİFTE<br>GİT',false,'Çifte gidiyorum: taşı kullanmak zorunda değilsin ama el sonunda çift açamazsan 404 yersin'):S.assist?cb('g','autoadd','İŞLEK<br>İŞLE',!on,'İşlek taşları otomatik işle'):'')+cards;
     if(S.assist&&hand.length){const bl=blocks(by);L+=`<div class="cnt"><b>${bl.filter(b=>b.length>=3).reduce((a,b)=>a+gv(b),0)}</b><small>sayı${G.opened[S.seat]?'':' / '+S.need[S.seat%2]}</small></div><div class="cnt"><b>${bl.filter(samePair).length}</b><small>çift${G.opened[S.seat]?'':' / '+S.needP[S.seat%2]}</small></div>`}
     if(G.opened[S.seat]&&hand.length){const b=hand.reduce((a,t)=>a+t.n,0),cf=G.cift&&G.cift[S.seat],rem=cf?(b>99?101:b*2):b;L+=`<div class="cnt rem"><b>${rem}</b><small>kalan${cf?' (çift x2)':''}</small></div>`}
-    R=`<div class="me ${mine?'turn':''}"><b>${esc(S.seats[S.seat])}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(pend?'Taşla aç / işle':(hand.length===1?'Son taşı göstergeye bırak':'Taş at'))):'Sıra: '+esc(S.seats[G.turn]||'')}</div>`;
+    R=`<div class="me ${mine?'turn':''}"><b>${esc(S.seats[S.seat])}</b> ${mine?`<em class="tm">${S.left}s</em>`:''}<br>${mine?(G.phase==='draw'?'Taş çek':(pend?'Taşla aç / işle':(G.cg&&G.cg[S.seat]&&!G.opened[S.seat]?'Çifte gidiyorsun':(hand.length===1?'Son taşı göstergeye bırak':'Taş at')))):'Sıra: '+esc(S.seats[G.turn]||'')}</div>`;
   }else C=(S.canReclaim?'<button class="bt" style="background:#2fbf71" data-a="reclaim">↩ Yerime dön</button> ':'')+'Seyirci modundasın '+cards;
-  $('mpl').innerHTML=L;$('mpc').innerHTML=C;$('mpr').innerHTML=R;
+  $('mpc').classList.toggle('five',!!pend);$('mpl').innerHTML=L;$('mpc').innerHTML=C;$('mpr').innerHTML=R;
   $('lb').innerHTML=play&&S.assist?'<button class="cbtn" data-a="seriarr" title="Perleri diz">SERİ<br>DİZ</button>':'';
   $('rb').innerHTML=play&&S.assist?'<button class="cbtn" data-a="pairarr" title="Çiftleri diz">ÇİFT<br>DİZ</button>':'';
   $('rack').style.display=play?'block':'none';$('lb').style.display=$('rb').style.display=play?'flex':'none';
@@ -639,7 +643,7 @@ function settings(){
   <div class="mb">
   <div class="swrow"><span class="${S.assist?'':'act'}">Yardımsız<br><small>90 sn</small></span><label class="sw"><input type="checkbox" id="as" ${S.assist?'checked':''} ${h?'':'disabled'}><span class="sl"></span></label><span class="${S.assist?'act':''}">Yardımlı<br><small>45 sn</small></span></div>
   <div class="small">${S.assist?'Yardımlı: otomatik diz/işle düğmeleri, sayaç ve taş işaretleri açık, süre 45 sn.':'Yardımsız: tamamen manuel, süre 90 sn.'} ${h?'Bu ayarı sen kurucu olarak değiştirebilirsin.':'Bu ayarı yalnızca masa kurucusu ('+esc(S.host||'-')+') değiştirebilir.'} Ayrıntılar için Kurallar bölümüne bak.</div>
-  <label>El sayısı<select id="rn" ${h&&lob?'':'disabled'}>${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.max?'selected':''}>${n}</option>`).join('')}</select></label>
+  <div class="rnrow"><span>El sayısı</span><div class="seg">${[1,2,3,4,5,6,7].map(n=>`<button data-rn="${n}" class="${n===S.max?'on':''}" ${h&&lob?'':'disabled'}>${n}</button>`).join('')}</div></div>
   <label>Ses efektleri<input type="checkbox" id="snd" ${localStorage.osnd==='0'?'':'checked'}></label>
   <div class="mbtns"><button id="sbtn">📊 Skor tablosu</button><button id="stbtn">📈 İstatistik</button><button id="rlbtn">📖 Kurallar</button></div>
   ${h?`<div class="small">Oyuncular (kurucu atabilir):</div><div id="plist">${(S.people||[]).filter(p=>p.id!==S.id).map(p=>`<div class="vr"><span class="dot ${p.on?'on':''}"></span><div><b>${esc(p.name)}</b><small>${p.seat>=0?'masada':'seyirci'}${p.on?'':' · çevrimdışı'}</small></div><button class="warn" data-kick="${esc(p.id)}" style="margin-left:auto">At</button></div>`).join('')||'<div class="small">Başka kimse yok</div>'}</div>`:''}
@@ -649,6 +653,7 @@ const openMsg=(groups,pairs)=>{tx({t:'open',groups:groups.map(g=>g.map(x=>x.id))
 document.addEventListener('click',e=>{
   if(jd)return;
   const X=e.target;
+  const rnb=X.closest('[data-rn]');if(rnb){tx({t:'rounds',n:+rnb.dataset.rn});return}
   if(!X.closest('#vpop')&&!X.closest('#vmb'))$('vpop').classList.remove('on');
   if(X.closest('#vmb')){$('vpop').classList.toggle('on');return}
   if(!X.closest('#emp')&&!X.closest('#eb'))$('emp').style.display='none';
@@ -681,6 +686,7 @@ document.addEventListener('click',e=>{
   if(d.bot)tx({t:'bot',seat:+d.bot});if(d.unbot)tx({t:'unbot',seat:+d.unbot});if(d.sit)tx({t:'sit',seat:+d.sit});if(d.stand)tx({t:'stand'});if(d.start)tx({t:'start'});
   const a=d.a;if(!a||!S.G)return;
   if(a==='giveback')return tx({t:'giveback'});
+  if(a==='cgit')return tx({t:'cgit'});
   if(a==='reclaim')return tx({t:'reclaim'});
   if(a==='autoadd')return tx({t:'autoadd'});
   const hand=S.G.hand||[],by=Object.fromEntries(hand.map(t=>[t.id,t]));
